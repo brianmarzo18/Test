@@ -1,0 +1,53 @@
+[gd_scene load_steps=2 format=3 uid="uid://hud001"]
+
+[ext_resource type="Script" path="res://scripts/PainMeter.gd" id="1_pain"]
+
+[node name="HUD" type="CanvasLayer"]
+
+[node name="PainMeter" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 1
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 280.0
+offset_bottom = 90.0
+script = ExtResource("1_pain")
+
+[node name="VBox" type="VBoxContainer" parent="PainMeter"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="LevelLabel" type="Label" parent="PainMeter/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Pain: 0 / 10"
+
+[node name="PainBar" type="ProgressBar" parent="PainMeter/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(264, 22)
+max_value = 10.0
+value = 0.0
+show_percentage = false
+
+[node name="DescLabel" type="Label" parent="PainMeter/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "No pain"
+modulate = Color(0.85, 0.85, 0.85, 1.0)
+
+[node name="ControlsHint" type="Label" parent="."]
+layout_mode = 3
+anchors_preset = 4
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 10.0
+offset_right = 200.0
+offset_bottom = 50.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 13
+text = "Arrow keys / WASD — move   |   Space — jump   |   S — lie down   |   E — interact"
+modulate = Color(1, 1, 1, 0.6)

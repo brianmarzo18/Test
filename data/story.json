@@ -1,0 +1,488 @@
+{
+  "chapter_0": {
+    "title": "Prologue: Johns Hopkins",
+    "spawn": { "x": 80, "y": 510 },
+    "platforms": [
+      { "x":    0, "y": 560, "w": 3200, "h": 40 },
+      { "x":  400, "y": 460, "w": 200,  "h": 20 },
+      { "x":  800, "y": 380, "w": 200,  "h": 20 },
+      { "x": 1300, "y": 460, "w": 200,  "h": 20 },
+      { "x": 1800, "y": 380, "w": 200,  "h": 20 },
+      { "x": 2400, "y": 460, "w": 240,  "h": 20 }
+    ],
+    "props": [
+      { "x": 350,  "y": 500, "w": 60,  "h": 60,  "color": "#607080", "label": "Reception" },
+      { "x": 900,  "y": 490, "w": 80,  "h": 70,  "color": "#708090", "label": "X-Ray" },
+      { "x": 1500, "y": 500, "w": 60,  "h": 60,  "color": "#607080", "label": "Consult" },
+      { "x": 2200, "y": 490, "w": 80,  "h": 70,  "color": "#5a6e7e", "label": "Records" },
+      { "x": 2800, "y": 510, "w": 40,  "h": 50,  "color": "#4a5e6e", "label": "Exit" }
+    ],
+    "triggers": [
+      {
+        "x": 450,  "y": 440, "w": 80, "h": 140,
+        "type": "dialogue", "id": "doctor_consult",
+        "label": "[E] Talk to doctor", "auto": false, "one_shot": true
+      },
+      {
+        "x": 950,  "y": 420, "w": 80, "h": 140,
+        "type": "dialogue", "id": "xray_room",
+        "label": "[E] Enter X-ray", "auto": false, "one_shot": true
+      },
+      {
+        "x": 2850, "y": 430, "w": 100, "h": 160,
+        "type": "chapter_end", "id": "",
+        "label": "→ Exit", "auto": true, "one_shot": true
+      }
+    ],
+    "dialogues": {
+      "opening": [
+        { "speaker": "Narrator", "text": "Johns Hopkins Medical Center. Sarah has been dealing with persistent head and neck pain for several days." },
+        { "speaker": "Narrator", "text": "The doctors ran tests. The results were inconclusive — but concerning enough that Sarah was advised to rest and monitor her symptoms carefully." },
+        { "speaker": "Sarah",    "text": "I keep telling myself it'll get better. I have to believe that." },
+        { "speaker": "Narrator", "text": "Navigate the hospital halls. Pain level: 4/10. Movement is manageable — for now." }
+      ],
+      "doctor_consult": [
+        { "speaker": "Dr. Patel",  "text": "Sarah, I've reviewed your scans. The neck stiffness is extending toward your upper spine. This is something we need to watch closely." },
+        { "speaker": "Sarah",      "text": "We have a trip planned. California. Is it still okay to travel?" },
+        { "speaker": "Dr. Patel",  "text": "I want you to take it very easy. No overexertion. If anything worsens — especially your ability to walk or sharp increases in pain — you go straight to an ER." },
+        { "speaker": "Sarah",      "text": "Understood. I'll be careful." }
+      ],
+      "xray_room": [
+        { "speaker": "Technician", "text": "Deep breath and hold still for me, Sarah." },
+        { "speaker": "Narrator",   "text": "The images show inflammation along the cervical spine. The doctor won't have final results for another day." },
+        { "speaker": "Sarah",      "text": "I just want answers. I'm so tired of not knowing." }
+      ],
+      "closing": [
+        { "speaker": "Narrator", "text": "With the hospital visit behind her, Sarah and her travel companion prepare for the trip." },
+        { "speaker": "Sarah",    "text": "California will be good for us. Fresh air, good food, time together. I can do this." },
+        { "speaker": "Narrator", "text": "She believed it. She had to." }
+      ]
+    }
+  },
+
+  "chapter_1": {
+    "title": "Chapter 1: The Adjusted Flight",
+    "spawn": { "x": 80, "y": 510 },
+    "platforms": [
+      { "x":    0, "y": 560, "w": 3200, "h": 40 },
+      { "x":  500, "y": 460, "w": 220,  "h": 20 },
+      { "x":  900, "y": 380, "w": 200,  "h": 20 },
+      { "x": 1400, "y": 460, "w": 220,  "h": 20 },
+      { "x": 1900, "y": 380, "w": 220,  "h": 20 },
+      { "x": 2500, "y": 460, "w": 240,  "h": 20 }
+    ],
+    "props": [
+      { "x": 200,  "y": 490, "w": 100, "h": 70,  "color": "#555566", "label": "Check-In" },
+      { "x": 750,  "y": 510, "w": 60,  "h": 50,  "color": "#445566", "label": "Security" },
+      { "x": 1300, "y": 500, "w": 80,  "h": 60,  "color": "#556677", "label": "Gate B7" },
+      { "x": 1950, "y": 500, "w": 80,  "h": 60,  "color": "#556677", "label": "New Gate" },
+      { "x": 2600, "y": 490, "w": 100, "h": 70,  "color": "#445566", "label": "Boarding" }
+    ],
+    "triggers": [
+      {
+        "x": 220,  "y": 440, "w": 90, "h": 150,
+        "type": "dialogue", "id": "check_in",
+        "label": "[E] Check in", "auto": false, "one_shot": true
+      },
+      {
+        "x": 1320, "y": 430, "w": 80, "h": 140,
+        "type": "dialogue", "id": "flight_change",
+        "label": "[E] Talk to agent", "auto": false, "one_shot": true
+      },
+      {
+        "x": 2650, "y": 430, "w": 100, "h": 160,
+        "type": "chapter_end", "id": "",
+        "label": "→ Board", "auto": true, "one_shot": true
+      }
+    ],
+    "dialogues": {
+      "opening": [
+        { "speaker": "Narrator", "text": "The airport. Pain level 5/10. Sarah moves a little slower today — the overnight hours weren't kind to her neck." },
+        { "speaker": "Sarah",    "text": "If I just keep moving, keep busy, I won't think about it." },
+        { "speaker": "Narrator", "text": "But the body doesn't lie. Every few steps, she pauses to breathe through a wave of pain." }
+      ],
+      "check_in": [
+        { "speaker": "Agent",  "text": "Good morning! I see you're booked on the 9 a.m. flight. Will you be checking any bags?" },
+        { "speaker": "Sarah",  "text": "Yes — and actually, we need to look at adjusting. I'm not feeling great and may need a later connection." },
+        { "speaker": "Agent",  "text": "Of course. We can move you to the afternoon departure. You'll arrive Saturday evening." },
+        { "speaker": "Sarah",  "text": "That works. Thank you for being understanding." },
+        { "speaker": "Narrator", "text": "The flight is adjusted. A small relief — one less thing to race toward." }
+      ],
+      "flight_change": [
+        { "speaker": "Gate Agent",  "text": "Boarding for your flight to California will begin shortly. Are you doing okay?" },
+        { "speaker": "Sarah",       "text": "I'll manage. I always do." },
+        { "speaker": "Narrator",    "text": "The gate agent notices Sarah gripping the seat armrest tightly. She offers a pillow for the flight without being asked." },
+        { "speaker": "Sarah",       "text": "(quietly) Thank you. That's… really kind." }
+      ],
+      "closing": [
+        { "speaker": "Narrator", "text": "Sarah boards the plane. Every bump of turbulence sends a ripple of pain down her spine." },
+        { "speaker": "Sarah",    "text": "California. We're actually doing this." },
+        { "speaker": "Narrator", "text": "They land Saturday evening. The drive north begins." }
+      ]
+    }
+  },
+
+  "chapter_2": {
+    "title": "Chapter 2: The Drive",
+    "spawn": { "x": 60, "y": 510 },
+    "platforms": [
+      { "x":   0, "y": 560, "w": 3400, "h": 40 },
+      { "x": 400, "y": 510, "w": 2400, "h": 16 }
+    ],
+    "props": [
+      { "x":  80,  "y": 430, "w": 120, "h": 80,  "color": "#2a4020", "label": "Car Door" },
+      { "x": 600,  "y": 450, "w": 200, "h": 110, "color": "#1a3010", "label": "Car Interior" },
+      { "x": 1200, "y": 460, "w": 40,  "h": 40,  "color": "#3a5030", "label": "" },
+      { "x": 2000, "y": 450, "w": 200, "h": 110, "color": "#1a3010", "label": "Car Interior" },
+      { "x": 3000, "y": 430, "w": 120, "h": 80,  "color": "#2a4020", "label": "Rest Stop" }
+    ],
+    "triggers": [
+      {
+        "x": 100,  "y": 400, "w": 80, "h": 200,
+        "type": "dialogue", "id": "enter_car",
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 700,  "y": 400, "w": 80, "h": 200,
+        "type": "dialogue", "id": "pain_flare",
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 1400, "y": 400, "w": 80, "h": 200,
+        "type": "dialogue", "id": "lay_down_prompt",
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 2000, "y": 400, "w": 80, "h": 200,
+        "type": "pain_change", "pain_delta": 1,
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 3050, "y": 430, "w": 100, "h": 160,
+        "type": "chapter_end", "id": "",
+        "label": "→ Napa", "auto": true, "one_shot": true
+      }
+    ],
+    "dialogues": {
+      "opening": [
+        { "speaker": "Narrator", "text": "Saturday evening. They've landed in California and are heading north by car." },
+        { "speaker": "Narrator", "text": "Pain level: 7/10. The flight didn't help. The neck pain is now radiating down her upper spine." },
+        { "speaker": "Sarah",    "text": "The scenery is beautiful. I want to enjoy this. I really do." },
+        { "speaker": "Narrator", "text": "TIP: Press [S] or [↓] to lie down in the car. Resting reduces pain slightly." }
+      ],
+      "enter_car": [
+        { "speaker": "Narrator", "text": "As they pull away from the airport, Sarah can already feel every bump in the road." },
+        { "speaker": "Sarah",    "text": "Can we… can we turn the A/C down a little? The cold air on my neck is making it worse." }
+      ],
+      "pain_flare": [
+        { "speaker": "Narrator", "text": "Thirty minutes into the drive, Sarah goes quiet. Her face betrays what her words won't say." },
+        { "speaker": "Companion","text": "Are you okay? You look pale." },
+        { "speaker": "Sarah",    "text": "Just… nauseous. And the pain. It's building. I think I need to lie down." },
+        { "speaker": "Narrator", "text": "She carefully reclines — the car her only bed right now. Press [S] to lie down." }
+      ],
+      "lay_down_prompt": [
+        { "speaker": "Narrator", "text": "Lying down in the back seat brings a small reduction in pain. The body uses gravity's mercy." },
+        { "speaker": "Sarah",    "text": "(softly) Wake me up if we see something beautiful." },
+        { "speaker": "Companion","text": "You ARE something beautiful." }
+      ],
+      "closing": [
+        { "speaker": "Narrator", "text": "Hours pass. The vineyards of Napa Valley appear on the horizon, golden in the fading light." },
+        { "speaker": "Sarah",    "text": "Oh. Oh it's gorgeous." },
+        { "speaker": "Narrator", "text": "For one moment, the pain is a distant thing. California is real. They made it." }
+      ]
+    }
+  },
+
+  "chapter_3": {
+    "title": "Chapter 3: Napa Valley",
+    "spawn": { "x": 80, "y": 510 },
+    "platforms": [
+      { "x":   0, "y": 560, "w": 3000, "h": 40 },
+      { "x": 800, "y": 480, "w": 300,  "h": 20 },
+      { "x": 1800, "y": 480, "w": 300, "h": 20 }
+    ],
+    "props": [
+      { "x": 500,  "y": 400, "w": 180, "h": 160, "color": "#b87020", "label": "NAPA\nSign" },
+      { "x": 1400, "y": 420, "w": 80,  "h": 140, "color": "#6a8040", "label": "Vineyard" },
+      { "x": 2200, "y": 400, "w": 200, "h": 160, "color": "#8b6050", "label": "Golden Haven\nSpa & Resort" }
+    ],
+    "triggers": [
+      {
+        "x": 520,  "y": 390, "w": 120, "h": 180,
+        "type": "dialogue", "id": "napa_sign",
+        "label": "[E] Take photo", "auto": false, "one_shot": true
+      },
+      {
+        "x": 2220, "y": 390, "w": 120, "h": 180,
+        "type": "dialogue", "id": "spa_checkin",
+        "label": "[E] Check in", "auto": false, "one_shot": true
+      },
+      {
+        "x": 2900, "y": 430, "w": 100, "h": 160,
+        "type": "chapter_end", "id": "",
+        "label": "→ Sleep", "auto": true, "one_shot": true
+      }
+    ],
+    "dialogues": {
+      "opening": [
+        { "speaker": "Narrator", "text": "Napa Valley. The air smells of oak and old wine. Pain level: 6/10." },
+        { "speaker": "Sarah",    "text": "I promised myself I wouldn't let the pain steal this. Not today." },
+        { "speaker": "Narrator", "text": "Their ambitions for Napa are modest now. One stop. One photo. One night of rest." }
+      ],
+      "napa_sign": [
+        { "speaker": "Companion","text": "Here — stand by the sign. Let me get a photo." },
+        { "speaker": "Sarah",    "text": "(laughing softly) I can barely stand straight but okay. For the 'gram." },
+        { "speaker": "Companion","text": "You look beautiful. Hold it—" },
+        { "speaker": "Narrator", "text": "The shutter clicks. A moment of real joy captured between the pain — proof that love shows up in unlikely places." },
+        { "speaker": "Sarah",    "text": "Okay I need to sit down now. But I'm glad we got that." }
+      ],
+      "spa_checkin": [
+        { "speaker": "Staff",    "text": "Welcome to Golden Haven Spa and Resort! Your room is ready. We have a thermal pool available until 10 p.m." },
+        { "speaker": "Sarah",    "text": "Would the warm water help with muscle pain?" },
+        { "speaker": "Staff",    "text": "Many of our guests find it very soothing. I'll set you up with a towel." },
+        { "speaker": "Sarah",    "text": "(to companion) Maybe just a few minutes in the pool. That might help my neck." },
+        { "speaker": "Narrator", "text": "A night's rest. It wasn't the Napa adventure they imagined — but it was something real." }
+      ],
+      "closing": [
+        { "speaker": "Narrator", "text": "They settle into the room at Golden Haven. Sarah takes a long warm shower, careful not to move her neck." },
+        { "speaker": "Sarah",    "text": "I'm going to feel better tomorrow. I have to." },
+        { "speaker": "Narrator", "text": "Tomorrow would bring a different truth." }
+      ]
+    }
+  },
+
+  "chapter_4": {
+    "title": "Chapter 4: Sunday Morning",
+    "spawn": { "x": 60, "y": 510 },
+    "platforms": [
+      { "x":   0, "y": 560, "w": 1500, "h": 40 },
+      { "x": 300, "y": 510, "w": 200,  "h": 20 },
+      { "x": 700, "y": 490, "w": 200,  "h": 20 }
+    ],
+    "props": [
+      { "x": 60,  "y": 450, "w": 160, "h": 110, "color": "#302030", "label": "Bed" },
+      { "x": 400, "y": 490, "w": 60,  "h": 70,  "color": "#252535", "label": "Night stand" },
+      { "x": 900, "y": 490, "w": 80,  "h": 70,  "color": "#203040", "label": "Door" }
+    ],
+    "triggers": [
+      {
+        "x": 50,  "y": 400, "w": 80, "h": 180,
+        "type": "dialogue", "id": "wake_up",
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 400, "y": 440, "w": 80, "h": 160,
+        "type": "dialogue", "id": "try_to_stand",
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 900, "y": 440, "w": 80, "h": 160,
+        "type": "dialogue", "id": "er_decision",
+        "label": "[E] Door", "auto": false, "one_shot": true
+      },
+      {
+        "x": 1400, "y": 430, "w": 100, "h": 160,
+        "type": "chapter_end", "id": "",
+        "label": "→ ER", "auto": true, "one_shot": true
+      }
+    ],
+    "dialogues": {
+      "opening": [
+        { "speaker": "Narrator", "text": "Sunday. 7:14 a.m. Golden Haven Spa." },
+        { "speaker": "Narrator", "text": "Pain level: 10/10." },
+        { "speaker": "Narrator", "text": "Sarah opens her eyes. The ceiling looks wrong — too bright, too sharp, like her body is protesting every photon." }
+      ],
+      "wake_up": [
+        { "speaker": "Sarah",    "text": "(barely above a whisper) Something is wrong. Something is very wrong." },
+        { "speaker": "Companion","text": "Sarah? Sarah, talk to me." },
+        { "speaker": "Sarah",    "text": "I can't… my neck. And my back. It's everywhere." },
+        { "speaker": "Narrator", "text": "The pain that had been building for days has arrived in full force. She rates it a 10. She has never said 10 before." }
+      ],
+      "try_to_stand": [
+        { "speaker": "Narrator",  "text": "She tries to sit up. The world tilts." },
+        { "speaker": "Sarah",     "text": "Ahh — " },
+        { "speaker": "Companion", "text": "Easy, easy. Don't rush. I've got you." },
+        { "speaker": "Narrator",  "text": "Getting vertical takes everything she has. She is hardly able to walk. Each step is negotiated with pain." },
+        { "speaker": "Sarah",     "text": "I need to hold onto the wall. Just — give me a second." }
+      ],
+      "er_decision": [
+        { "speaker": "Companion", "text": "Sarah. We're going to the emergency room. Right now. Don't argue with me on this." },
+        { "speaker": "Sarah",     "text": "…okay. Yeah. I think you're right. I need help." },
+        { "speaker": "Narrator",  "text": "That word — 'help' — costs her something. She has always pushed through. Today, she lets someone else carry the weight." },
+        { "speaker": "Companion", "text": "I'm right here. I'm not going anywhere. Let's go." }
+      ],
+      "closing": [
+        { "speaker": "Narrator", "text": "They load slowly into the car. Sarah leans against the door, eyes closed, focusing only on breathing." },
+        { "speaker": "Narrator", "text": "The GPS is set: Calistoga Emergency Room. Nine minutes away." },
+        { "speaker": "Sarah",    "text": "Nine minutes. I can do nine minutes." }
+      ]
+    }
+  },
+
+  "chapter_5": {
+    "title": "Chapter 5: Calistoga ER",
+    "spawn": { "x": 60, "y": 510 },
+    "platforms": [
+      { "x":   0, "y": 560, "w": 3200, "h": 40 },
+      { "x": 600, "y": 460, "w": 200,  "h": 20 },
+      { "x": 1200, "y": 440, "w": 200, "h": 20 },
+      { "x": 2000, "y": 440, "w": 220, "h": 20 },
+      { "x": 2700, "y": 460, "w": 200, "h": 20 }
+    ],
+    "props": [
+      { "x": 200,  "y": 490, "w": 100, "h": 70, "color": "#607080", "label": "Entrance" },
+      { "x": 600,  "y": 490, "w": 80,  "h": 70, "color": "#708090", "label": "Registration" },
+      { "x": 1200, "y": 490, "w": 80,  "h": 70, "color": "#607080", "label": "Triage" },
+      { "x": 1900, "y": 490, "w": 120, "h": 70, "color": "#557090", "label": "Treatment Room" },
+      { "x": 2800, "y": 490, "w": 80,  "h": 70, "color": "#506080", "label": "Discharge" }
+    ],
+    "triggers": [
+      {
+        "x": 210,  "y": 400, "w": 80, "h": 180,
+        "type": "dialogue", "id": "er_arrival",
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 610,  "y": 400, "w": 80, "h": 180,
+        "type": "pain_change", "pain_delta": -2,
+        "label": "[E] Register", "auto": false, "one_shot": true
+      },
+      {
+        "x": 1210, "y": 400, "w": 80, "h": 180,
+        "type": "dialogue", "id": "triage",
+        "label": "[E] Triage", "auto": false, "one_shot": true
+      },
+      {
+        "x": 1910, "y": 400, "w": 100, "h": 180,
+        "type": "dialogue", "id": "treatment",
+        "label": "[E] Enter room", "auto": false, "one_shot": true
+      },
+      {
+        "x": 2800, "y": 430, "w": 100, "h": 160,
+        "type": "chapter_end", "id": "",
+        "label": "→ Recovery", "auto": true, "one_shot": true
+      }
+    ],
+    "dialogues": {
+      "opening": [
+        { "speaker": "Narrator", "text": "Calistoga Emergency Room. Sunday morning. Pain level: 10/10." },
+        { "speaker": "Narrator", "text": "The fluorescent lights feel like needles. Sarah walks slowly, each step an act of will." },
+        { "speaker": "Companion","text": "I'll get a wheelchair. Don't move." },
+        { "speaker": "Sarah",    "text": "I'm not going anywhere. Trust me." }
+      ],
+      "er_arrival": [
+        { "speaker": "Nurse",    "text": "Good morning. Can you tell me what's going on today?" },
+        { "speaker": "Sarah",    "text": "Head and neck pain — been building for days. This morning I can barely walk. It's radiating down my spine." },
+        { "speaker": "Nurse",    "text": "On a scale of zero to ten, how would you rate your pain right now?" },
+        { "speaker": "Sarah",    "text": "Ten. I've never said ten before. It's a ten." },
+        { "speaker": "Nurse",    "text": "Okay. We're going to take good care of you. Let's get you registered and into a bed." }
+      ],
+      "triage": [
+        { "speaker": "Triage MD", "text": "We're going to run a full neurological panel. I want to check for inflammation around the meninges as well." },
+        { "speaker": "Sarah",     "text": "Is it serious?" },
+        { "speaker": "Triage MD", "text": "We're going to find out exactly what's going on. But you were right to come in." },
+        { "speaker": "Narrator",  "text": "The doctor's calm voice is its own medicine. Sarah lets herself believe things might be okay." }
+      ],
+      "treatment": [
+        { "speaker": "Narrator",  "text": "IV fluids. Anti-inflammatory medication. A neck immobilizer. Pain level beginning to drop." },
+        { "speaker": "Sarah",     "text": "I can feel it working. The edge is coming off." },
+        { "speaker": "Companion", "text": "You did the right thing. Coming here — that was brave." },
+        { "speaker": "Sarah",     "text": "I was terrified. But I'm here. We're here." },
+        { "speaker": "Narrator",  "text": "Pain: 6/10. For the first time in 24 hours, Sarah can breathe without bracing." }
+      ],
+      "closing": [
+        { "speaker": "Narrator",  "text": "Hours later, the attending physician reviews the results." },
+        { "speaker": "Doctor",    "text": "The imaging shows significant cervical inflammation. You'll need to rest — real rest — for the next several days. No travel if you can help it." },
+        { "speaker": "Sarah",     "text": "Okay. Okay. I can do that." },
+        { "speaker": "Doctor",    "text": "You're going to be alright. You got here in time." },
+        { "speaker": "Narrator",  "text": "That phrase lands softly: in time. She made it. Now comes recovery." }
+      ]
+    }
+  },
+
+  "chapter_6": {
+    "title": "Epilogue: Recovery",
+    "spawn": { "x": 80, "y": 510 },
+    "platforms": [
+      { "x":   0, "y": 560, "w": 3400, "h": 40 },
+      { "x": 400, "y": 480, "w": 200,  "h": 20 },
+      { "x": 800, "y": 420, "w": 200,  "h": 20 },
+      { "x": 1300, "y": 380, "w": 200, "h": 20 },
+      { "x": 1800, "y": 340, "w": 200, "h": 20 },
+      { "x": 2300, "y": 300, "w": 200, "h": 20 },
+      { "x": 2800, "y": 260, "w": 260, "h": 20 }
+    ],
+    "props": [
+      { "x": 300,  "y": 490, "w": 80,  "h": 70,  "color": "#305030", "label": "Clinic" },
+      { "x": 900,  "y": 480, "w": 60,  "h": 60,  "color": "#406040", "label": "Therapy" },
+      { "x": 1500, "y": 480, "w": 80,  "h": 60,  "color": "#507050", "label": "Morning Walk" },
+      { "x": 2100, "y": 480, "w": 80,  "h": 60,  "color": "#608060", "label": "First Run" },
+      { "x": 2800, "y": 380, "w": 120, "h": 80,  "color": "#4a9050", "label": "★ Summit" }
+    ],
+    "triggers": [
+      {
+        "x": 310,  "y": 400, "w": 80, "h": 180,
+        "type": "dialogue", "id": "first_steps",
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 900,  "y": 400, "w": 80, "h": 180,
+        "type": "pain_change", "pain_delta": -1,
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 1500, "y": 400, "w": 80, "h": 180,
+        "type": "pain_change", "pain_delta": -1,
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 2100, "y": 400, "w": 80, "h": 180,
+        "type": "dialogue", "id": "getting_stronger",
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 2830, "y": 240, "w": 120, "h": 160,
+        "type": "dialogue", "id": "final_moment",
+        "label": "", "auto": true, "one_shot": true
+      },
+      {
+        "x": 3200, "y": 430, "w": 100, "h": 160,
+        "type": "chapter_end", "id": "",
+        "label": "→ The End", "auto": true, "one_shot": true
+      }
+    ],
+    "dialogues": {
+      "opening": [
+        { "speaker": "Narrator", "text": "Recovery is not a straight line." },
+        { "speaker": "Narrator", "text": "It is a series of small negotiations with your own body. A trade between who you were and who you are becoming." },
+        { "speaker": "Sarah",    "text": "One step at a time. That's all it is." }
+      ],
+      "first_steps": [
+        { "speaker": "Narrator",  "text": "The first few days of rest feel endless. But slowly — gradually — the pain begins to loosen its grip." },
+        { "speaker": "Sarah",     "text": "I walked to the end of the hall and back today. It doesn't sound like much." },
+        { "speaker": "Companion", "text": "It sounds exactly like enough." }
+      ],
+      "getting_stronger": [
+        { "speaker": "Narrator", "text": "Two weeks later. The morning walks have stretched to real walks. The pain is a 3 on a good day." },
+        { "speaker": "Sarah",    "text": "I keep thinking about Napa. That photo. How much I wanted to be present for all of it." },
+        { "speaker": "Narrator", "text": "Pain has a way of showing you what matters. She knows now, with clarity." },
+        { "speaker": "Sarah",    "text": "I want to go back. When I'm well. I want to do it right." }
+      ],
+      "final_moment": [
+        { "speaker": "Narrator",  "text": "At the top. Pain: 1/10. Almost nothing." },
+        { "speaker": "Sarah",     "text": "Look at that view." },
+        { "speaker": "Companion", "text": "I'm looking at it." },
+        { "speaker": "Sarah",     "text": "You're looking at me." },
+        { "speaker": "Companion", "text": "I said what I said." },
+        { "speaker": "Narrator",  "text": "She laughs. Really laughs — the kind that doesn't hurt anymore." }
+      ],
+      "closing": [
+        { "speaker": "Narrator", "text": "Sarah's recovery took weeks of rest, physical therapy, and extraordinary patience." },
+        { "speaker": "Narrator", "text": "The injury was real. The pain was real. But so was every moment of care that carried her through." },
+        { "speaker": "Sarah",    "text": "I didn't get through that alone. I want to remember that." },
+        { "speaker": "Narrator", "text": "This game was made with love — for Sarah, and for everyone who has ever had to be brave about something that hurt." },
+        { "speaker": "Narrator", "text": "Thank you for playing." }
+      ]
+    }
+  }
+}
