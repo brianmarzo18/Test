@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sarah's Recovery — A San Francisco Story</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #000; display: flex; flex-direction: column;
+         justify-content: center; align-items: center;
+         height: 100vh; overflow: hidden; font-family: Georgia, serif; }
+  canvas { display: block; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script>
+'use strict';
+
+// ── Canvas setup ──────────────────────────────────────────────────────────────
+const W = 1280, H = 720;
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+  canvas.style.width  = (W * s) + 'px';
+  canvas.style.height = (H * s) + 'px';
+  canvas.width  = W;
+  canvas.height = H;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ── Input ─────────────────────────────────────────────────────────────────────
+const keys = {}, jp = {};
+document.addEventListener('keydown', e => { if (!keys[e.code]) jp[e.code] = true; keys[e.code] = true; e.preventDefault(); });
+document.addEventListener('keyup',   e => { keys[e.code] = false; });
+const dn  = (...c) => c.some(k => keys[k]);
+const was = (...c) => c.some(k => jp[k]);
+const clearJP = () => { for (const k in jp) delete jp[k]; };
+
+// ── Story & level data ────────────────────────────────────────────────────────
+const CHAPTERS = [
+  { // 0 – Johns Hopkins
+    title: 'Prologue: Johns Hopkins',
+    pain: 4,
+    bg: '#c8dde8', floor: '#8fa0b0',
+    levelW: 3200,
+    platforms: [
+      [0,560,3200,40],[400,460,200,20],[820,380,200,20],
+      [1300,460,200,20],[1820,380,200,20],[2420,460,240,20]
+    ],
+    props: [
+      {x:340,y:498,w:70,h:62,c:'#607080',lbl:'Reception'},
+      {x:920,y:498,w:80,h:62,c:'#708090',lbl:'X-Ray'},
+      {x:1500,y:498,w:70,h:62,c:'#607080',lbl:'Consult'},
+      {x:2200,y:498,w:80,h:62,c:'#5a6e7e',lbl:'Records'},
+      {x:2900,y:508,w:50,h:52,c:'#4a5e6e',lbl:'Exit →'}
+    ],
+    spawn: [80, 498],
+    triggers: [
+      { x:340,y:390,w:100,h:170, auto:false, one:true, type:'dlg',
+        lines:[
+          {s:'Dr. Patel', t:'Sarah, I\'ve reviewed your scans. The neck stiffness is extending toward your upper spine.'},
+          {s:'Sarah',     t:'We have a trip planned — California. Is it still okay to travel?'},
+          {s:'Dr. Patel', t:'Take it very easy. No overexertion. If your pain worsens or you can\'t walk — go straight to an ER.'},
+          {s:'Sarah',     t:'I\'ll be careful. I always am.'}
+        ], label:'[E] Doctor' },
+      { x:920,y:398,w:100,h:162, auto:false, one:true, type:'dlg',
+        lines:[
+          {s:'Technician', t:'Deep breath and hold still for me, Sarah.'},
+          {s:'Narrator',   t:'The imaging shows inflammation along the cervical spine. Results will take a day.'},
+          {s:'Sarah',      t:'I\'m so tired of not knowing.'}
+        ], label:'[E] X-Ray' },
+      { x:2900,y:430,w:100,h:170, auto:true, one:true, type:'end', lines:[] }
+    ],
+    opening:[
+      {s:'Narrator', t:'Johns Hopkins Medical Center.'},
+      {s:'Narrator', t:'Sarah has been dealing with persistent head and neck pain for several days.'},
+      {s:'Sarah',    t:'I keep telling myself it\'ll get better. I have to believe that.'},
+      {s:'Narrator', t:'Walk right. Talk to the doctor and X-Ray room when you see them, then head for the exit.'}
+    ],
+    closing:[
+      {s:'Narrator', t:'With the hospital visit behind her, Sarah and her companion prepare for the trip to California.'},
+      {s:'Sarah',    t:'California will be good for us. Fresh air, time together. I can do this.'},
+      {s:'Narrator', t:'She believed it. She had to.'}
+    ]
+  },
+
+  { // 1 – The Adjusted Flight
+    title: 'Chapter 1: The Adjusted Flight',
+    pain: 5,
+    bg: '#ccd4de', floor: '#7a8090',
+    levelW: 3400,
+    platforms: [
+      [0,560,3400,40],[500,460,220,20],[920,380,200,20],
+      [1420,460,220,20],[1920,380,220,20],[2520,460,240,20]
+    ],
+    props: [
+      {x:200,y:490,w:110,h:70,c:'#555566',lbl:'Check-In'},
+      {x:760,y:506,w:70,h:54,c:'#445566',lbl:'Security'},
+      {x:1300,y:496,w:90,h:64,c:'#556677',lbl:'Gate B7'},
+      {x:1950,y:496,w:90,h:64,c:'#556677',lbl:'New Gate'},
+      {x:2600,y:488,w:110,h:72,c:'#445566',lbl:'Boarding'}
+    ],
+    spawn: [80, 498],
+    triggers: [
+      { x:200,y:410,w:120,h:150, auto:false, one:true, type:'dlg',
+        lines:[
+          {s:'Agent', t:'Good morning! Checking any bags?'},
+          {s:'Sarah', t:'Yes — and we need to look at adjusting. I\'m not feeling great and may need a later connection.'},
+          {s:'Agent', t:'Of course. We can move you to the afternoon departure. You\'ll arrive Saturday evening.'},
+          {s:'Sarah', t:'That works. Thank you for being understanding.'},
+          {s:'Narrator', t:'The flight is adjusted. A small relief — one less thing to race toward.'}
+        ], label:'[E] Check-In' },
+      { x:1950,y:390,w:110,h:170, auto:false, one:true, type:'dlg',
+        lines:[
+          {s:'Gate Agent', t:'Boarding for your flight to California begins shortly. Are you doing okay?'},
+          {s:'Sarah',      t:'I\'ll manage. I always do.'},
+          {s:'Narrator',   t:'The gate agent notices Sarah gripping the seat armrest. She offers a pillow without being asked.'},
+          {s:'Sarah',      t:'(quietly) Thank you. That\'s… really kind.'}
+        ], label:'[E] Gate' },
+      { x:3250,y:430,w:100,h:170, auto:true, one:true, type:'end', lines:[] }
+    ],
+    opening:[
+      {s:'Narrator', t:'The airport. Pain level 5/10.'},
+      {s:'Sarah',    t:'If I just keep moving, keep busy, I won\'t think about it.'},
+      {s:'Narrator', t:'But the body doesn\'t lie. Every few steps she pauses to breathe through a wave of pain.'}
+    ],
+    closing:[
+      {s:'Narrator', t:'Sarah boards the plane. Every bump of turbulence sends a ripple of pain down her spine.'},
+      {s:'Sarah',    t:'California. We\'re actually doing this.'},
+      {s:'Narrator', t:'They land Saturday evening. The drive north begins.'}
+    ]
+  },
+
+  { // 2 – The Drive
+    title: 'Chapter 2: The Drive',
+    pain: 7,
+    bg: '#5a9a3a', floor: '#4a7838',
+    levelW: 3200,
+    platforms: [
+      [0,560,3200,40],
+      [350,512,2600,14]
+    ],
+    props: [
+      {x:60,y:432,w:130,h:80,c:'#1a3010',lbl:'Car'},
+      {x:580,y:448,w:220,h:112,c:'#1a3010',lbl:'Interior'},
+      {x:1700,y:448,w:220,h:112,c:'#1a3010',lbl:'Interior'},
+      {x:2800,y:432,w:130,h:80,c:'#1a3010',lbl:'Rest'}
+    ],
+    spawn: [80, 498],
+    triggers: [
+      { x:80,y:380,w:100,h:180, auto:true, one:true, type:'dlg',
+        lines:[
+          {s:'Narrator',  t:'As they pull away from the airport, Sarah can already feel every bump in the road.'},
+          {s:'Sarah',     t:'Can we turn the A/C down? The cold air on my neck is making it worse.'},
+          {s:'Narrator',  t:'TIP: Press [S] or [↓] to lie down in the car. After a few seconds of rest, pain eases slightly.'}
+        ] },
+      { x:700,y:380,w:100,h:180, auto:true, one:true, type:'dlg',
+        lines:[
+          {s:'Narrator',   t:'Thirty minutes in, Sarah goes quiet. Her face betrays what her words won\'t say.'},
+          {s:'Companion',  t:'Are you okay? You look pale.'},
+          {s:'Sarah',      t:'Just… nauseous. And the pain is building. I think I need to lie down.'},
+          {s:'Narrator',   t:'She carefully reclines — the car her only bed right now. Try pressing [S].'}
+        ] },
+      { x:1500,y:380,w:100,h:180, auto:true, one:true, type:'dlg',
+        lines:[
+          {s:'Narrator',   t:'Lying down in the back seat brings a small reduction in pain. The body uses gravity\'s mercy.'},
+          {s:'Sarah',      t:'(softly) Wake me up if we see something beautiful.'},
+          {s:'Companion',  t:'You ARE something beautiful.'}
+        ] },
+      { x:2100,y:380,w:80,h:180, auto:true, one:true, type:'pain', delta:1, lines:[] },
+      { x:3050,y:430,w:100,h:170, auto:true, one:true, type:'end', lines:[] }
+    ],
+    opening:[
+      {s:'Narrator', t:'Saturday evening. They\'ve landed in California and are heading north by car.'},
+      {s:'Narrator', t:'Pain level: 7/10. The flight didn\'t help. The neck pain is now radiating down her upper spine.'},
+      {s:'Sarah',    t:'The scenery is beautiful. I want to enjoy this. I really do.'}
+    ],
+    closing:[
+      {s:'Narrator', t:'Hours pass. The vineyards of Napa Valley appear on the horizon, golden in the fading light.'},
+      {s:'Sarah',    t:'Oh. Oh it\'s gorgeous.'},
+      {s:'Narrator', t:'For one moment, the pain is a distant thing. California is real. They made it.'}
+    ]
+  },
+
+  { // 3 – Napa Valley
+    title: 'Chapter 3: Napa Valley',
+    pain: 6,
+    bg: '#c49240', floor: '#9a6a28',
+    levelW: 2600,
+    platforms: [
+      [0,560,2600,40],[800,480,300,20],[1800,480,300,20]
+    ],
+    props: [
+      {x:480,y:390,w:180,h:170,c:'#b87020',lbl:'NAPA'},
+      {x:1380,y:418,w:100,h:142,c:'#6a8040',lbl:'Vineyard'},
+      {x:2150,y:390,w:210,h:170,c:'#8b6050',lbl:'Golden Haven\nSpa & Resort'}
+    ],
+    spawn: [80, 498],
+    triggers: [
+      { x:480,y:368,w:200,h:192, auto:false, one:true, type:'dlg',
+        lines:[
+          {s:'Companion', t:'Here — stand by the sign. Let me get a photo.'},
+          {s:'Sarah',     t:'(laughing softly) I can barely stand straight but okay. For the \'gram.'},
+          {s:'Companion', t:'You look beautiful. Hold it—'},
+          {s:'Narrator',  t:'The shutter clicks. A moment of real joy captured between the pain — proof that love shows up in unlikely places.'},
+          {s:'Sarah',     t:'Okay I need to sit down now. But I\'m glad we got that.'}
+        ], label:'[E] 📸 Photo' },
+      { x:2150,y:368,w:210,h:192, auto:false, one:true, type:'dlg',
+        lines:[
+          {s:'Staff',    t:'Welcome to Golden Haven Spa and Resort! Your room is ready.'},
+          {s:'Sarah',    t:'Would the warm water help with muscle pain?'},
+          {s:'Staff',    t:'Many of our guests find our thermal pool very soothing.'},
+          {s:'Sarah',    t:'(to companion) Maybe just a few minutes. That might help my neck.'},
+          {s:'Narrator', t:'A night\'s rest. It wasn\'t the Napa adventure they imagined — but it was something real.'}
+        ], label:'[E] Check In' },
+      { x:2480,y:430,w:100,h:170, auto:true, one:true, type:'end', lines:[] }
+    ],
+    opening:[
+      {s:'Narrator', t:'Napa Valley. The air smells of oak and old wine. Pain level: 6/10.'},
+      {s:'Sarah',    t:'I promised myself I wouldn\'t let the pain steal this. Not today.'},
+      {s:'Narrator', t:'Their ambitions for Napa are modest now. One stop. One photo. One night of rest.'}
+    ],
+    closing:[
+      {s:'Narrator', t:'They settle into the room at Golden Haven. Sarah takes a long warm shower, careful not to move her neck.'},
+      {s:'Sarah',    t:'I\'m going to feel better tomorrow. I have to.'},
+      {s:'Narrator', t:'Tomorrow would bring a different truth.'}
+    ]
+  },
+
+  { // 4 – Sunday Morning
+    title: 'Chapter 4: Sunday Morning',
+    pain: 10,
+    bg: '#2a2030', floor: '#302838',
+    levelW: 1600,
+    platforms: [
+      [0,560,1600,40],[300,510,200,20],[700,490,200,20]
+    ],
+    props: [
+      {x:60,y:448,w:160,h:112,c:'#2a1a38',lbl:'Bed'},
+      {x:400,y:488,w:70,h:72,c:'#201828',lbl:'Stand'},
+      {x:850,y:486,w:90,h:74,c:'#1a2030',lbl:'Door →'}
+    ],
+    spawn: [80, 498],
+    triggers: [
+      { x:60,y:360,w:100,h:200, auto:true, one:true, type:'dlg',
+        lines:[
+          {s:'Narrator', t:'Sunday. 7:14 a.m. Golden Haven Spa. Pain level: 10/10.'},
+          {s:'Sarah',    t:'(barely a whisper) Something is wrong. Something is very wrong.'},
+          {s:'Companion',t:'Sarah? Talk to me.'},
+          {s:'Sarah',    t:'I can\'t… my neck. And my back. It\'s everywhere.'},
+          {s:'Narrator', t:'She rates it a 10. She has never said 10 before.'}
+        ] },
+      { x:400,y:420,w:100,h:190, auto:true, one:true, type:'dlg',
+        lines:[
+          {s:'Narrator',  t:'She tries to sit up. The world tilts.'},
+          {s:'Sarah',     t:'Ahh—'},
+          {s:'Companion', t:'Easy. Easy. Don\'t rush. I\'ve got you.'},
+          {s:'Narrator',  t:'Getting vertical takes everything she has. She is hardly able to walk. Each step is negotiated with pain.'},
+          {s:'Sarah',     t:'I need to hold onto the wall. Just — give me a second.'}
+        ] },
+      { x:840,y:420,w:110,h:190, auto:false, one:true, type:'dlg',
+        lines:[
+          {s:'Companion', t:'Sarah. We\'re going to the emergency room. Right now. Don\'t argue with me on this.'},
+          {s:'Sarah',     t:'…okay. Yeah. I think you\'re right. I need help.'},
+          {s:'Narrator',  t:'That word — "help" — costs her something. She has always pushed through. Today, she lets someone else carry the weight.'},
+          {s:'Companion', t:'I\'m right here. I\'m not going anywhere. Let\'s go.'}
+        ], label:'[E] Door' },
+      { x:1480,y:430,w:100,h:170, auto:true, one:true, type:'end', lines:[] }
+    ],
+    opening:[
+      {s:'Narrator', t:'Sunday morning.'},
+      {s:'Narrator', t:'Pain level: 10 / 10.'},
+      {s:'Narrator', t:'Sarah opens her eyes. The ceiling looks wrong — too bright, too sharp, like her body is protesting every photon.'}
+    ],
+    closing:[
+      {s:'Narrator', t:'They load slowly into the car. Sarah leans against the door, eyes closed, focusing only on breathing.'},
+      {s:'Narrator', t:'The GPS is set: Calistoga Emergency Room. Nine minutes away.'},
+      {s:'Sarah',    t:'Nine minutes. I can do nine minutes.'}
+    ]
+  },
+
+  { // 5 – Calistoga ER
+    title: 'Chapter 5: Calistoga ER',
+    pain: 10,
+    bg: '#d0dde8', floor: '#8fa0b0',
+    levelW: 3200,
+    platforms: [
+      [0,560,3200,40],[600,460,200,20],[1200,440,200,20],
+      [2000,440,220,20],[2700,460,200,20]
+    ],
+    props: [
+      {x:200,y:488,w:110,h:72,c:'#607080',lbl:'Entrance'},
+      {x:610,y:488,w:90,h:72,c:'#708090',lbl:'Register'},
+      {x:1210,y:488,w:90,h:72,c:'#607080',lbl:'Triage'},
+      {x:1910,y:488,w:130,h:72,c:'#557090',lbl:'Treatment'},
+      {x:2710,y:488,w:90,h:72,c:'#506080',lbl:'Discharge'}
+    ],
+    spawn: [80, 498],
+    triggers: [
+      { x:200,y:388,w:120,h:200, auto:true, one:true, type:'dlg',
+        lines:[
+          {s:'Nurse',    t:'Good morning. Can you tell me what\'s going on today?'},
+          {s:'Sarah',    t:'Head and neck pain — building for days. This morning I can barely walk. It\'s radiating down my spine.'},
+          {s:'Nurse',    t:'On a scale of zero to ten — your pain right now?'},
+          {s:'Sarah',    t:'Ten. I\'ve never said ten before. It\'s a ten.'},
+          {s:'Nurse',    t:'Okay. We\'re going to take good care of you.'}
+        ] },
+      { x:610,y:388,w:110,h:200, auto:false, one:true, type:'painDlg',
+        painDelta:-2,
+        lines:[
+          {s:'Narrator', t:'Registration complete. A wheelchair appears. Pain drops slightly as she\'s taken off her feet.'},
+          {s:'Sarah',    t:'(exhaling) Oh. That\'s… that helps a little.'}
+        ], label:'[E] Register' },
+      { x:1210,y:368,w:110,h:220, auto:false, one:true, type:'painDlg',
+        painDelta:-2,
+        lines:[
+          {s:'Triage MD', t:'We\'re running a full neurological panel. We\'ll check for inflammation around the meninges.'},
+          {s:'Sarah',     t:'Is it serious?'},
+          {s:'Triage MD', t:'We\'re going to find out exactly what\'s going on. You were right to come in.'},
+          {s:'Narrator',  t:'The doctor\'s calm voice is its own medicine.'}
+        ], label:'[E] Triage' },
+      { x:1910,y:368,w:150,h:220, auto:false, one:true, type:'painDlg',
+        painDelta:-2,
+        lines:[
+          {s:'Narrator',  t:'IV fluids. Anti-inflammatory medication. A neck immobilizer.'},
+          {s:'Sarah',     t:'I can feel it working. The edge is coming off.'},
+          {s:'Companion', t:'You did the right thing. Coming here — that was brave.'},
+          {s:'Sarah',     t:'I was terrified. But I\'m here. We\'re here.'},
+          {s:'Narrator',  t:'For the first time in 24 hours, Sarah can breathe without bracing.'}
+        ], label:'[E] Treatment' },
+      { x:3050,y:430,w:100,h:170, auto:true, one:true, type:'end', lines:[] }
+    ],
+    opening:[
+      {s:'Narrator', t:'Calistoga Emergency Room. Sunday morning. Pain level: 10/10.'},
+      {s:'Narrator', t:'The fluorescent lights feel like needles.'},
+      {s:'Companion',t:'I\'ll get a wheelchair. Don\'t move.'},
+      {s:'Sarah',    t:'I\'m not going anywhere. Trust me.'}
+    ],
+    closing:[
+      {s:'Narrator', t:'The attending physician reviews the results.'},
+      {s:'Doctor',   t:'Significant cervical inflammation. You\'ll need real rest — several days minimum. No travel if you can help it.'},
+      {s:'Sarah',    t:'Okay. Okay. I can do that.'},
+      {s:'Doctor',   t:'You\'re going to be alright. You got here in time.'},
+      {s:'Narrator', t:'That phrase lands softly: in time. She made it. Now comes recovery.'}
+    ]
+  },
+
+  { // 6 – Recovery (Epilogue)
+    title: 'Epilogue: Recovery',
+    pain: 4,
+    bg: '#80becc', floor: '#5a9060',
+    levelW: 3600,
+    platforms: [
+      [0,560,3600,40],[400,480,200,20],[820,420,200,20],
+      [1320,380,200,20],[1820,340,200,20],[2320,300,200,20],[2820,260,260,20]
+    ],
+    props: [
+      {x:300,y:488,w:90,h:72,c:'#305030',lbl:'Clinic'},
+      {x:900,y:488,w:70,h:60,c:'#406040',lbl:'Therapy'},
+      {x:1480,y:488,w:90,h:60,c:'#507050',lbl:'First Walk'},
+      {x:2080,y:488,w:90,h:60,c:'#608060',lbl:'Stronger'},
+      {x:2880,y:378,w:130,h:82,c:'#4a9050',lbl:'★ Summit'}
+    ],
+    spawn: [80, 498],
+    triggers: [
+      { x:310,y:390,w:100,h:200, auto:true, one:true, type:'dlg',
+        lines:[
+          {s:'Narrator',  t:'The first few days of rest feel endless. But slowly — gradually — the pain loosens its grip.'},
+          {s:'Sarah',     t:'I walked to the end of the hall and back today. It doesn\'t sound like much.'},
+          {s:'Companion', t:'It sounds exactly like enough.'}
+        ] },
+      { x:870,y:360,w:100,h:200, auto:true, one:true, type:'pain', delta:-1, lines:[] },
+      { x:1480,y:360,w:100,h:200, auto:true, one:true, type:'pain', delta:-1, lines:[] },
+      { x:2080,y:390,w:100,h:200, auto:true, one:true, type:'dlg',
+        lines:[
+          {s:'Narrator', t:'Two weeks later. The morning walks have stretched into real walks. Pain is a 3 on a good day.'},
+          {s:'Sarah',    t:'I keep thinking about Napa. That photo. How much I wanted to be present for all of it.'},
+          {s:'Narrator', t:'Pain has a way of showing you what matters. She knows now, with clarity.'},
+          {s:'Sarah',    t:'I want to go back. When I\'m well. I want to do it right.'}
+        ] },
+      { x:2870,y:210,w:150,h:140, auto:true, one:true, type:'dlg',
+        lines:[
+          {s:'Narrator',  t:'At the top. Pain: 1/10. Almost nothing.'},
+          {s:'Sarah',     t:'Look at that view.'},
+          {s:'Companion', t:'I\'m looking at it.'},
+          {s:'Sarah',     t:'You\'re looking at me.'},
+          {s:'Companion', t:'I said what I said.'},
+          {s:'Narrator',  t:'She laughs. Really laughs — the kind that doesn\'t hurt anymore.'}
+        ] },
+      { x:3450,y:430,w:100,h:170, auto:true, one:true, type:'end', lines:[] }
+    ],
+    opening:[
+      {s:'Narrator', t:'Recovery is not a straight line.'},
+      {s:'Narrator', t:'It is a series of small negotiations with your own body.'},
+      {s:'Sarah',    t:'One step at a time. That\'s all it is.'}
+    ],
+    closing:[
+      {s:'Narrator', t:'Sarah\'s recovery took weeks of rest, physical therapy, and extraordinary patience.'},
+      {s:'Narrator', t:'The injury was real. The pain was real. But so was every moment of care that carried her through.'},
+      {s:'Sarah',    t:'I didn\'t get through that alone. I want to remember that.'},
+      {s:'Narrator', t:'This game was made with love — for Sarah, and for everyone who has ever had to be brave about something that hurt.'},
+      {s:'Narrator', t:'Thank you for playing. ♥'}
+    ]
+  }
+];
+
+// ── Pain system ───────────────────────────────────────────────────────────────
+const pain = {
+  level: 0,
+  set(n)      { this.level = Math.max(0, Math.min(10, Math.round(n))); },
+  delta(d)    { this.set(this.level + d); },
+  moveMult()  {
+    const l = this.level;
+    if (l <= 3) return 1.00; if (l <= 5) return 0.70;
+    if (l <= 7) return 0.40; if (l <= 9) return 0.18; return 0.06;
+  },
+  jumpMult()  {
+    const l = this.level;
+    if (l <= 3) return 1.00; if (l <= 5) return 0.75;
+    if (l <= 7) return 0.45; if (l <= 9) return 0.20; return 0.00;
+  },
+  canJump()   { return this.level < 10; },
+  barColor()  {
+    const t = this.level / 10;
+    return `rgb(${Math.round(40 + t*215)},${Math.round(200 - t*180)},${Math.round(20 + (1-t)*20)})`;
+  }
+};
+
+const PAIN_LABELS = ['No pain','Mild','Noticeable','Distracting','Moderate',
+                     'Significant','Interfering','Severe','Very severe','Excruciating','Unbearable'];
+
+// ── Player ─────────────────────────────────────────────────────────────────────
+const BASE_SPEED = 210, BASE_JUMP = -540, GRAV = 1100;
+
+const plr = {
+  x:0, y:0, w:28, h:54, vx:0, vy:0,
+  onGround:false, faceRight:true,
+  lyingDown:false, layTimer:0, layUsed:false,
+  flashT:0,
+
+  spawn(sx,sy) { this.x=sx; this.y=sy; this.vx=0; this.vy=0; this.lyingDown=false; this.layTimer=0; this.layUsed=false; },
+
+  update(dt, plats) {
+    if (dlg.active) { this.vx=0; return; }
+
+    this.vy += GRAV * dt;
+
+    // Jump
+    if (was('Space','ArrowUp','KeyW') && this.onGround && !this.lyingDown && pain.canJump()) {
+      this.vy = BASE_JUMP * pain.jumpMult();
+      if (pain.level >= 7) this.flashT = 0.35;
+    }
+
+    // Lie down (Chapter 2)
+    if (was('KeyS','ArrowDown') && this.onGround) {
+      this.lyingDown = !this.lyingDown;
+      if (this.lyingDown && game.chIdx === 2 && !this.layUsed) {
+        this.layTimer = 3.5;
+      }
+    }
+    if (this.lyingDown && this.layTimer > 0 && game.chIdx === 2) {
+      this.layTimer -= dt;
+      if (this.layTimer <= 0) {
+        this.layTimer = 0; this.layUsed = true;
+        if (pain.level > 3) pain.delta(-1);
+        dlg.showQuick('Lying down helps a little… just breathe.');
+      }
+    }
+
+    // Horizontal
+    if (!this.lyingDown) {
+      let dir = 0;
+      if (dn('ArrowLeft','KeyA'))  dir = -1;
+      if (dn('ArrowRight','KeyD')) dir =  1;
+      const spd = BASE_SPEED * pain.moveMult();
+      if (dir !== 0) { this.vx = dir * spd; this.faceRight = dir > 0; }
+      else           { this.vx *= (1 - Math.min(1, dt * 18)); if (Math.abs(this.vx) < 1) this.vx = 0; }
+    } else { this.vx = 0; }
+
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.onGround = false;
+    this._collide(plats);
+    this.flashT = Math.max(0, this.flashT - dt);
+  },
+
+  _collide(plats) {
+    for (const p of plats) {
+      const [px,py,pw,ph] = p;
+      if (this.x+this.w > px && this.x < px+pw && this.y+this.h > py && this.y < py+ph) {
+        const ol = (this.x+this.w)-px, or_=(px+pw)-this.x,
+              ot = (this.y+this.h)-py, ob = (py+ph)-this.y;
+        const mn = Math.min(ol,or_,ot,ob);
+        if (mn===ot && this.vy>=0) { this.y=py-this.h; this.vy=0; this.onGround=true; }
+        else if (mn===ob && this.vy<0) { this.y=py+ph; this.vy=0; }
+        else if (mn===ol) { this.x=px-this.w; this.vx=0; }
+        else              { this.x=px+pw;     this.vx=0; }
+      }
+    }
+  },
+
+  draw(cam) {
+    if (this.flashT > 0) {
+      ctx.fillStyle = `rgba(255,30,30,${(this.flashT/0.35)*0.4})`;
+      ctx.fillRect(0,0,W,H);
+    }
+    const sx = this.x - cam.x, sy = this.y - cam.y;
+    const t = pain.level/10;
+    const br=Math.round(150+t*90), bg_=Math.round(100-t*70), bb=Math.round(200-t*150);
+    if (this.lyingDown) {
+      ctx.fillStyle=`rgb(${br},${bg_},${bb})`;
+      ctx.fillRect(sx-this.h/2, sy+this.w*0.4, this.h, this.w*0.6);
+      ctx.fillStyle='#e8c4a0';
+      ctx.beginPath(); ctx.ellipse(sx-this.h/2+10,sy+this.w*0.7,10,9,0,0,Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle=`rgb(${br},${bg_},${bb})`;
+      ctx.fillRect(sx-this.w/2, sy, this.w, this.h);
+      ctx.fillStyle='#e8c4a0';
+      ctx.beginPath(); ctx.ellipse(sx, sy-13, 13, 12, 0, 0, Math.PI*2); ctx.fill();
+    }
+    // Interact hint above player
+    if (game.hintNearby) {
+      ctx.fillStyle='rgba(255,255,255,0.85)';
+      ctx.font='13px monospace'; ctx.textAlign='center';
+      ctx.fillText('[E]', sx, sy-30);
+      ctx.textAlign='left';
+    }
+  }
+};
+
+// ── Dialogue ──────────────────────────────────────────────────────────────────
+const dlg = {
+  active:false, lines:[], idx:0,
+  shown:0, full:'', speaker:'', acc:0,
+  _cb:null,
+
+  show(lines, cb) {
+    if (!lines || !lines.length) { if (cb) cb(); return; }
+    this.lines=lines; this.idx=0; this.active=true; this._cb=cb||null;
+    this._setLine();
+  },
+  showQuick(text) { this.show([{s:'',t:text}]); },
+
+  _setLine() {
+    const l = this.lines[this.idx];
+    this.speaker = l.s||''; this.full = l.t||'';
+    this.shown = 0; this.acc = 0;
+  },
+
+  update(dt) {
+    if (!this.active) return;
+    if (this.shown < this.full.length) {
+      this.acc += dt;
+      while (this.acc >= 0.026 && this.shown < this.full.length) {
+        this.acc -= 0.026; this.shown++;
+      }
+    }
+    if (was('KeyZ','Enter','Space','KeyX')) {
+      if (this.shown < this.full.length) { this.shown = this.full.length; }
+      else {
+        this.idx++;
+        if (this.idx >= this.lines.length) { this.active=false; if (this._cb) { this._cb(); this._cb=null; } }
+        else { this._setLine(); }
+      }
+    }
+  },
+
+  draw() {
+    if (!this.active) return;
+    const by=H-204, bh=196;
+    ctx.fillStyle='rgba(8,8,18,0.9)';
+    roundRect(ctx, 10,by,W-20,bh-8,8); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1;
+    roundRect(ctx, 10,by,W-20,bh-8,8); ctx.stroke();
+
+    if (this.speaker) {
+      ctx.fillStyle='#88ccff'; ctx.font='bold 16px Georgia,serif';
+      ctx.fillText(this.speaker, 28, by+30);
+    }
+    ctx.fillStyle='#f0f0f0'; ctx.font='15px Georgia,serif';
+    wrapText(this.full.substr(0,this.shown), 28, by+(this.speaker?52:32), W-56, 22);
+
+    if (this.shown >= this.full.length) {
+      ctx.fillStyle='rgba(255,255,255,0.45)';
+      ctx.font='12px monospace'; ctx.textAlign='right';
+      ctx.fillText('[Z / Enter / Space] continue', W-24, by+bh-18);
+      ctx.textAlign='left';
+    }
+  }
+};
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function roundRect(c,x,y,w,h,r) {
+  c.beginPath(); c.moveTo(x+r,y); c.lineTo(x+w-r,y);
+  c.quadraticCurveTo(x+w,y,x+w,y+r); c.lineTo(x+w,y+h-r);
+  c.quadraticCurveTo(x+w,y+h,x+w-r,y+h); c.lineTo(x+r,y+h);
+  c.quadraticCurveTo(x,y+h,x,y+h-r); c.lineTo(x,y+r);
+  c.quadraticCurveTo(x,y,x+r,y); c.closePath();
+}
+function wrapText(text,x,y,mw,lh) {
+  const words=text.split(' '); let line='', cy=y;
+  for (const w of words) {
+    const test=line?line+' '+w:w;
+    if (ctx.measureText(test).width>mw && line) {
+      ctx.fillText(line,x,cy); line=w; cy+=lh;
+      if (cy>H-30) return;
+    } else line=test;
+  }
+  if (line) ctx.fillText(line,x,cy);
+}
+
+// ── HUD ───────────────────────────────────────────────────────────────────────
+function drawHUD() {
+  ctx.fillStyle='rgba(0,0,0,0.55)';
+  roundRect(ctx,10,10,290,82,6); ctx.fill();
+
+  ctx.fillStyle=pain.barColor();
+  const bw = Math.round(268*pain.level/10);
+  ctx.fillRect(12,46,bw,16);
+  ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
+  ctx.strokeRect(12,46,268,16);
+
+  ctx.fillStyle='#fff'; ctx.font='bold 15px monospace';
+  ctx.fillText(`Pain: ${pain.level}/10`,14,40);
+  ctx.font='11px monospace'; ctx.fillStyle='rgba(255,255,255,0.65)';
+  ctx.fillText(PAIN_LABELS[pain.level]||'',14,76);
+
+  ctx.fillStyle='rgba(255,255,255,0.38)'; ctx.font='12px monospace';
+  ctx.textAlign='center';
+  ctx.fillText('Arrow keys / WASD — move   |   Space — jump   |   S — lie down   |   E — interact',W/2,18);
+  ctx.textAlign='left';
+}
+
+// ── Camera ─────────────────────────────────────────────────────────────────────
+const cam = { x:0, y:0 };
+function updateCam(lw) {
+  const tx = plr.x+plr.w/2 - W/2, ty = plr.y+plr.h/2 - H/2;
+  cam.x += (tx-cam.x)*0.09; cam.y += (ty-cam.y)*0.09;
+  cam.x = Math.max(0, Math.min(lw-W, cam.x));
+  cam.y = Math.max(-150, Math.min(600-H, cam.y));
+}
+
+// ── Game state machine ────────────────────────────────────────────────────────
+const game = {
+  state: 'menu',   // menu | title | playing | ending | credits
+  chIdx: 0,
+  platforms: [],
+  triggers: [],
+  levelW: 3200,
+  titleTimer: 0,
+  fadeAlpha: 0,
+  fadingIn: false,
+  endPending: false,
+  hintNearby: false,
+
+  startChapter(idx) {
+    this.chIdx = idx;
+    const ch = CHAPTERS[idx];
+    pain.set(ch.pain);
+    this.platforms = ch.platforms;
+    // Deep-copy triggers so one_shot state resets
+    this.triggers = ch.triggers.map(t => ({ ...t, fired:false }));
+    this.levelW = ch.levelW;
+    plr.spawn(...ch.spawn);
+    cam.x = Math.max(0, plr.x - W/2);
+    cam.y = 0;
+    this.endPending = false;
+    this.state = 'title';
+    this.titleTimer = 2.4;
+  },
+
+  endChapter() {
+    if (this.endPending) return;
+    this.endPending = true;
+    dlg.show(CHAPTERS[this.chIdx].closing, () => {
+      this.state = 'fadeout';
+      this.fadeAlpha = 0;
+    });
+  }
+};
+
+// ── Trigger checker ────────────────────────────────────────────────────────────
+function checkTriggers() {
+  const px = plr.x + plr.w/2, py = plr.y + plr.h/2;
+  game.hintNearby = false;
+  for (const t of game.triggers) {
+    if (t.oneShot && t.fired) continue;
+    const over = px>t.x && px<t.x+t.w && py>t.y && py<t.y+t.h;
+    if (!over) continue;
+    if (t.label) game.hintNearby = true;
+
+    const fire = t.auto || (t.label && was('KeyE'));
+    if (!fire) continue;
+    t.fired = true;
+
+    if (t.type === 'end') { game.endChapter(); }
+    else if (t.type === 'dlg') { dlg.show(t.lines); }
+    else if (t.type === 'quick_text') { dlg.showQuick(t.text||''); }
+    else if (t.type === 'pain') { pain.delta(t.delta||0); }
+    else if (t.type === 'painDlg') {
+      pain.delta(t.painDelta||0);
+      dlg.show(t.lines);
+    }
+  }
+}
+
+// ── Draw background + props ───────────────────────────────────────────────────
+function drawLevel() {
+  const ch = CHAPTERS[game.chIdx];
+
+  // Sky / background
+  ctx.fillStyle = ch.bg;
+  ctx.fillRect(0,0,W,H);
+
+  // Ground & platforms
+  ctx.fillStyle = ch.floor;
+  for (const [px,py,pw,ph] of game.platforms) {
+    ctx.fillRect(px-cam.x, py-cam.y, pw, ph);
+    // Top highlight
+    ctx.fillStyle='rgba(255,255,255,0.12)';
+    ctx.fillRect(px-cam.x, py-cam.y, pw, 3);
+    ctx.fillStyle = ch.floor;
+  }
+
+  // Props (decorative blocks with labels)
+  for (const p of ch.props) {
+    ctx.fillStyle = p.c;
+    roundRect(ctx, p.x-cam.x, p.y-cam.y, p.w, p.h, 4); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.13)';
+    roundRect(ctx, p.x-cam.x, p.y-cam.y, p.w, 4, 4); ctx.fill();
+
+    // Label
+    if (p.lbl) {
+      ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.font='12px monospace';
+      ctx.textAlign='center';
+      const lines = p.lbl.split('\n');
+      lines.forEach((ln,i)=>ctx.fillText(ln, p.x-cam.x+p.w/2, p.y-cam.y+p.h/2+4+(i-lines.length/2+0.5)*14));
+      ctx.textAlign='left';
+    }
+  }
+
+  // Trigger hint labels
+  for (const t of game.triggers) {
+    if (!t.label || (t.oneShot && t.fired)) continue;
+    const px2 = plr.x+plr.w/2, py2 = plr.y+plr.h/2;
+    const near = px2>t.x-20&&px2<t.x+t.w+20&&py2>t.y-20&&py2<t.y+t.h+20;
+    if (!near) continue;
+    ctx.fillStyle='rgba(255,255,200,0.9)'; ctx.font='13px monospace';
+    ctx.textAlign='center';
+    ctx.fillText(t.label, t.x-cam.x+t.w/2, t.y-cam.y-6);
+    ctx.textAlign='left';
+  }
+}
+
+// ── Main menu ─────────────────────────────────────────────────────────────────
+function drawMenu() {
+  ctx.fillStyle='#070712'; ctx.fillRect(0,0,W,H);
+
+  // Stars (static decorative dots)
+  ctx.fillStyle='rgba(255,255,255,0.4)';
+  for (let i=0;i<80;i++) {
+    const sx=(i*137.5%1)*(W), sy=(i*97.3%1)*(H*0.65);
+    ctx.fillRect(sx,sy,1+(i%3===0?1:0),1+(i%5===0?1:0));
+  }
+
+  ctx.textAlign='center';
+  ctx.fillStyle='#ffffff'; ctx.font='bold 44px Georgia,serif';
+  ctx.fillText("SARAH'S RECOVERY", W/2, 200);
+  ctx.fillStyle='rgba(200,200,255,0.8)'; ctx.font='20px Georgia,serif';
+  ctx.fillText('A San Francisco Story', W/2, 242);
+
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font='13px Georgia,serif';
+  ctx.fillText('A side-scrolling story about pain, love, and getting back up.', W/2, 310);
+
+  // Start button
+  const bx=W/2-120, by=360, bw=240, bh=54;
+  ctx.fillStyle='rgba(80,120,200,0.85)';
+  roundRect(ctx,bx,by,bw,bh,8); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='bold 20px Georgia,serif';
+  ctx.fillText('Begin Story', W/2, by+35);
+
+  // Chapter select
+  ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.font='13px monospace';
+  ctx.fillText('Jump to chapter:', W/2, 452);
+  CHAPTERS.forEach((ch,i)=>{
+    const cx=W/2-3*90+i*90+45-90, cy=468, cw=82, chh=36;
+    ctx.fillStyle='rgba(60,80,120,0.7)';
+    roundRect(ctx,cx,cy,cw,chh,5); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.8)'; ctx.font='11px monospace';
+    ctx.fillText(`Ch.${i}`, cx+cw/2, cy+chh/2+4);
+  });
+
+  ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.font='12px Georgia,serif';
+  ctx.fillText('Made with love • Sarah\'s real story', W/2, H-24);
+  ctx.textAlign='left';
+}
+
+// Chapter select click
+canvas.addEventListener('click', e => {
+  const rect=canvas.getBoundingClientRect();
+  const sx=W/rect.width, sy=H/rect.height;
+  const mx=(e.clientX-rect.left)*sx, my=(e.clientY-rect.top)*sy;
+
+  if (game.state==='menu') {
+    // Start button
+    if (mx>W/2-120&&mx<W/2+120&&my>360&&my<414) { game.startChapter(0); }
+    // Chapter buttons
+    CHAPTERS.forEach((_,i)=>{
+      const cx=W/2-3*90+i*90+45-90, cy=468, cw=82, chh=36;
+      if (mx>cx&&mx<cx+cw&&my>cy&&my<cy+chh) game.startChapter(i);
+    });
+  }
+});
+
+// ── Game loop ─────────────────────────────────────────────────────────────────
+let lastT = 0;
+function loop(now) {
+  const dt = Math.min((now-lastT)/1000, 0.05); lastT=now;
+
+  if (game.state==='menu') {
+    drawMenu();
+    if (was('Enter','Space')) game.startChapter(0);
+    clearJP(); requestAnimationFrame(loop); return;
+  }
+
+  if (game.state==='title') {
+    const ch=CHAPTERS[game.chIdx];
+    ctx.fillStyle=ch.bg; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(0,0,0,0.72)'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff'; ctx.textAlign='center';
+    ctx.font='bold 38px Georgia,serif';
+    ctx.fillText(ch.title, W/2, H/2-10);
+    ctx.font='16px Georgia,serif'; ctx.fillStyle='rgba(255,255,255,0.6)';
+    ctx.fillText(`Pain level: ${ch.pain}/10`, W/2, H/2+30);
+    ctx.textAlign='left';
+    game.titleTimer -= dt;
+    if (game.titleTimer <= 0) {
+      game.state='playing';
+      dlg.show(ch.opening);
+    }
+    clearJP(); requestAnimationFrame(loop); return;
+  }
+
+  if (game.state==='fadeout') {
+    game.fadeAlpha = Math.min(1, game.fadeAlpha+dt*1.4);
+    drawLevel(); drawHUD();
+    ctx.fillStyle=`rgba(0,0,0,${game.fadeAlpha})`; ctx.fillRect(0,0,W,H);
+    if (game.fadeAlpha>=1) {
+      if (game.chIdx<CHAPTERS.length-1) { game.startChapter(game.chIdx+1); }
+      else { game.state='credits'; game.fadeAlpha=1; }
+    }
+    clearJP(); requestAnimationFrame(loop); return;
+  }
+
+  if (game.state==='credits') {
+    game.fadeAlpha=Math.max(0, game.fadeAlpha-dt*0.8);
+    ctx.fillStyle='#070712'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=`rgba(255,255,255,${1-game.fadeAlpha})`;
+    ctx.textAlign='center'; ctx.font='bold 32px Georgia,serif';
+    ctx.fillText("Thank you for playing.", W/2, H/2-40);
+    ctx.font='20px Georgia,serif';
+    ctx.fillText("Made with love, for Sarah. ♥", W/2, H/2+10);
+    ctx.font='14px monospace'; ctx.fillStyle=`rgba(200,200,255,${1-game.fadeAlpha})`;
+    ctx.fillText('Press Space or Enter to return to menu', W/2, H/2+60);
+    ctx.textAlign='left';
+    if (was('Space','Enter','KeyZ')) { game.state='menu'; }
+    clearJP(); requestAnimationFrame(loop); return;
+  }
+
+  // ── Playing ──────────────────────────────────────────────────────────────────
+  if (!dlg.active) {
+    plr.update(dt, game.platforms);
+    updateCam(game.levelW);
+    checkTriggers();
+  }
+  dlg.update(dt);
+
+  // Draw
+  drawLevel();
+  plr.draw(cam);
+  drawHUD();
+  dlg.draw();
+
+  clearJP();
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
