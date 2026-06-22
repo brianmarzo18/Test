@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strength Tracker</title>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1f1f1f;
+    --border: #2a2a2a;
+    --accent: #e8a020;
+    --accent-dim: #a86e12;
+    --text: #f0f0f0;
+    --text-dim: #888;
+    --text-muted: #555;
+    --green: #3dba6e;
+    --red: #e05252;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .header-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-title span { color: var(--accent); }
+  .session-date { font-size: 12px; color: var(--text-dim); }
+
+  .week-tabs, .day-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 0;
+  }
+  .week-tabs { margin-bottom: 10px; }
+  .tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab:hover { border-color: var(--accent-dim); color: var(--text); }
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+    font-weight: 700;
+  }
+  .tab.deload { border-color: #444; }
+  .tab.deload.active { background: #555; border-color: #555; color: #fff; }
+  .day-tab-bar {
+    display: flex;
+    border-top: 1px solid var(--border);
+    margin: 0 -20px;
+  }
+  .day-tab {
+    flex: 1;
+    padding: 10px 4px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+  }
+  .day-tab:hover { color: var(--text); }
+  .day-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── Main content ── */
+  .content { padding: 16px 20px 100px; max-width: 680px; margin: 0 auto; }
+
+  .day-header {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .day-header h2 { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+  .day-header p { font-size: 13px; color: var(--text-dim); }
+  .rir-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ── Exercise card ── */
+  .exercise-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .exercise-card.completed { border-color: var(--green); }
+
+  .exercise-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .exercise-name {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    flex: 1;
+  }
+  .exercise-meta {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .exercise-badge {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--surface2);
+    color: var(--text-dim);
+    margin-left: 10px;
+    margin-top: 2px;
+  }
+  .exercise-badge.done { background: var(--green); color: #fff; }
+
+  .exercise-body { padding: 0 16px 14px; }
+
+  /* Set rows */
+  .set-header {
+    display: grid;
+    grid-template-columns: 36px 1fr 1fr 32px;
+    gap: 8px;
+    align-items: center;
+    padding: 0 0 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .set-header span {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+  .set-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 1fr 32px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .set-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-align: center;
+  }
+  .set-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 15px;
+    width: 100%;
+    text-align: center;
+    transition: border-color 0.15s;
+    -moz-appearance: textfield;
+  }
+  .set-input::-webkit-inner-spin-button,
+  .set-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .set-input:focus { outline: none; border-color: var(--accent); }
+  .set-input.filled { border-color: #3a3a3a; background: #1a1a1a; }
+
+  .set-check {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .set-check:hover { border-color: var(--green); }
+  .set-check.checked { background: var(--green); border-color: var(--green); }
+
+  /* Previous best */
+  .prev-best {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--surface2);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .prev-best strong { color: var(--text); }
+  .prev-best .pr { color: var(--accent); font-weight: 700; }
+
+  /* Coaching note */
+  .coaching-note {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-left: 2px solid var(--accent-dim);
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* Conditioning section */
+  .conditioning-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .conditioning-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .conditioning-option {
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.15s;
+  }
+  .conditioning-option:hover { border-color: var(--border); }
+  .conditioning-option.selected { border-color: var(--accent); }
+  .conditioning-option strong { font-size: 13px; display: block; margin-bottom: 2px; }
+  .conditioning-option span { font-size: 12px; color: var(--text-dim); }
+
+  /* Notes */
+  .session-notes {
+    margin-top: 6px;
+  }
+  .session-notes label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .session-notes textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 14px;
+    resize: vertical;
+    min-height: 72px;
+    font-family: inherit;
+    line-height: 1.5;
+  }
+  .session-notes textarea:focus { outline: none; border-color: var(--accent); }
+
+  /* Save bar */
+  .save-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+  }
+  .btn {
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    flex: 1;
+    background: var(--accent);
+    color: #000;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { color: var(--text); border-color: #444; }
+
+  /* History modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 16px 16px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    width: 100%;
+    max-width: 680px;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .modal h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .history-entry {
+    padding: 12px;
+    background: var(--surface2);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+  }
+  .history-entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .history-date { font-size: 13px; font-weight: 600; }
+  .history-week { font-size: 11px; color: var(--text-dim); }
+  .history-sets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .history-set-chip {
+    padding: 4px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+  }
+  .history-set-chip.best { border-color: var(--accent); color: var(--accent); }
+  .modal-close {
+    width: 100%;
+    padding: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--green);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 300;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* RIR indicator */
+  .rir-info {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .rir-pill {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .rir-pill.active-week {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  @media (max-width: 400px) {
+    .tab { padding: 6px 10px; font-size: 12px; }
+    .exercise-name { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-title">Upper <span>Hypertrophy</span> Block</div>
+      <div class="session-date" id="sessionDate"></div>
+    </div>
+  </div>
+  <div class="week-tabs" id="weekTabs"></div>
+  <div class="day-tab-bar" id="dayTabs"></div>
+</div>
+
+<div class="content" id="content"></div>
+
+<div class="save-bar">
+  <button class="btn btn-secondary" onclick="showHistory()">History</button>
+  <button class="btn btn-primary" onclick="saveSession()">Save Session</button>
+</div>
+
+<div class="modal-overlay" id="historyModal" onclick="closeHistory(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="historyTitle">Exercise History</h2>
+    <div id="historyContent"></div>
+    <button class="modal-close" onclick="closeHistoryDirect()">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// ── Program data ──────────────────────────────────────────────────────────────
+
+const PROGRAM = {
+  days: [
+    {
+      id: 'd1',
+      label: 'Day 1',
+      shortLabel: 'D1',
+      title: 'Chest + Back',
+      subtitle: 'Horizontal — build chest thickness and mid-back density',
+      exercises: [
+        {
+          id: 'bench_press',
+          name: 'Barbell Bench Press',
+          sets: 4,
+          repRange: '6–8',
+          rest: '2 min',
+          note: '3-second eccentric. Control the bar down to the lower chest, don\'t bounce.',
+          unit: 'lbs'
+        },
+        {
+          id: 'db_row',
+          name: 'Dumbbell Row',
+          sets: 4,
+          repRange: '8–10 / side',
+          rest: '90 sec',
+          note: 'Drive elbow back toward hip, not flared. Get a full lat stretch at the bottom.',
+          unit: 'lbs'
+        },
+        {
+          id: 'incline_db_press_d1',
+          name: 'Incline Dumbbell Press',
+          sets: 3,
+          repRange: '10–12',
+          rest: '90 sec',
+          note: '30–45° bench angle. Feel the upper chest stretch at the bottom of each rep.',
+          unit: 'lbs'
+        },
+        {
+          id: 'cable_seated_row',
+          name: 'Cable Seated Row',
+          sets: 3,
+          repRange: '12–15',
+          rest: '75 sec',
+          note: 'Chest tall, slight pause at contraction. Think: elbows to back pockets.',
+          unit: 'lbs'
+        },
+        {
+          id: 'pec_deck',
+          name: 'Pec Deck / Cable Fly',
+          sets: 3,
+          repRange: '12–15',
+          rest: '60 sec',
+          note: 'Focus entirely on the squeeze. Light weight, full contraction.',
+          unit: 'lbs'
+        },
+        {
+          id: 'face_pulls',
+          name: 'Face Pulls',
+          sets: 3,
+          repRange: '15–20',
+          rest: '60 sec',
+          note: 'High pulley, pull to face with external rotation at the end. Mandatory for shoulder health.',
+          unit: 'lbs'
+        }
+      ]
+    },
+    {
+      id: 'd2',
+      label: 'Day 2',
+      shortLabel: 'D2',
+      title: 'Shoulders + Arms',
+      subtitle: 'Cap the shoulders and build arm size — lateral delts are the priority',
+      exercises: [
+        {
+          id: 'seated_db_ohp',
+          name: 'Seated DB Overhead Press',
+          sets: 4,
+          repRange: '8–12',
+          rest: '90 sec',
+          note: 'No excessive lower back arch. Stop just short of lockout to keep tension on the delt.',
+          unit: 'lbs'
+        },
+        {
+          id: 'cable_lateral_d2',
+          name: 'Cable Lateral Raise',
+          sets: 4,
+          repRange: '15–20 / side',
+          rest: '60 sec',
+          note: 'Cable behind the body, slight forward lean. Lead with the elbow, not the wrist.',
+          unit: 'lbs'
+        },
+        {
+          id: 'reverse_pec_deck',
+          name: 'Reverse Pec Deck',
+          sets: 3,
+          repRange: '15–20',
+          rest: '60 sec',
+          note: 'Rear delt focus. Light weight, slow tempo. Don\'t let traps dominate.',
+          unit: 'lbs'
+        },
+        {
+          id: 'rope_pushdown',
+          name: 'Rope Tricep Pushdown',
+          sets: 3,
+          repRange: '12–15',
+          rest: '60 sec',
+          note: 'Split the rope at the bottom. Elbows stay locked at your sides throughout.',
+          unit: 'lbs'
+        },
+        {
+          id: 'incline_db_curl',
+          name: 'Incline Dumbbell Curl',
+          sets: 3,
+          repRange: '10–12',
+          rest: '60 sec',
+          note: 'Bench at ~60°. Long head bicep stretch. Let the arm fully extend at the bottom each rep.',
+          unit: 'lbs'
+        },
+        {
+          id: 'overhead_tri_ext',
+          name: 'Overhead DB Tricep Extension',
+          sets: 3,
+          repRange: '12–15',
+          rest: '60 sec',
+          note: 'Long head emphasis. Full stretch overhead, controlled eccentric.',
+          unit: 'lbs'
+        },
+        {
+          id: 'hammer_curl',
+          name: 'Hammer Curl',
+          sets: 2,
+          repRange: '15–20',
+          rest: '45 sec',
+          note: 'Brachialis and brachioradialis. Adds arm thickness that curls alone won\'t give you.',
+          unit: 'lbs'
+        }
+      ]
+    },
+    {
+      id: 'd3',
+      label: 'Day 3',
+      shortLabel: 'D3',
+      title: 'Lower + Conditioning',
+      subtitle: 'Maintain legs, build metabolic capacity — Saladino style',
+      exercises: [
+        {
+          id: 'rdl',
+          name: 'Romanian Deadlift',
+          sets: 3,
+          repRange: '10–12',
+          rest: '90 sec',
+          note: 'Hip hinge pattern. Load the hamstrings, feel the stretch mid-shin. Soft knee.',
+          unit: 'lbs'
+        },
+        {
+          id: 'leg_press',
+          name: 'Leg Press',
+          sets: 3,
+          repRange: '12–15',
+          rest: '90 sec',
+          note: 'Feet shoulder-width, full range of motion. Don\'t cut depth short.',
+          unit: 'lbs'
+        },
+        {
+          id: 'lying_leg_curl',
+          name: 'Lying Leg Curl',
+          sets: 3,
+          repRange: '12–15',
+          rest: '75 sec',
+          note: 'Dorsiflexed foot (toes toward shin) increases hamstring activation.',
+          unit: 'lbs'
+        },
+        {
+          id: 'calf_raise',
+          name: 'Standing Calf Raise',
+          sets: 3,
+          repRange: '15–20',
+          rest: '60 sec',
+          note: 'Full stretch at the bottom, 2-second hold at the top.',
+          unit: 'lbs'
+        }
+      ],
+      conditioning: true
+    },
+    {
+      id: 'd4',
+      label: 'Day 4',
+      shortLabel: 'D4',
+      title: 'Back + Chest (Vertical)',
+      subtitle: 'Most important session — lat width and upper chest are your two biggest gaps',
+      exercises: [
+        {
+          id: 'weighted_pullup',
+          name: 'Weighted Pull-Up / Lat Pulldown',
+          sets: 4,
+          repRange: '6–10',
+          rest: '2 min',
+          note: '#1 priority. Initiate with lats, not arms. Full dead hang at the bottom. Add weight the moment you consistently hit 10 reps.',
+          unit: 'lbs'
+        },
+        {
+          id: 'incline_press_d4',
+          name: 'Incline Barbell / DB Press',
+          sets: 4,
+          repRange: '8–10',
+          rest: '90 sec',
+          note: 'Primary upper chest movement — treat it like a main lift. Elbows ~45°, full stretch at the bottom.',
+          unit: 'lbs'
+        },
+        {
+          id: 'cable_pullover',
+          name: 'Cable Straight-Arm Pull-Over',
+          sets: 3,
+          repRange: '12–15',
+          rest: '75 sec',
+          note: 'Elbows slightly bent, big stretch at the top, squeeze the lat at the bottom.',
+          unit: 'lbs'
+        },
+        {
+          id: 'low_to_high_fly',
+          name: 'Low-to-High Cable Fly',
+          sets: 3,
+          repRange: '12–15',
+          rest: '60 sec',
+          note: 'Upper chest emphasis. Slight forward lean, squeeze hard at peak contraction.',
+          unit: 'lbs'
+        },
+        {
+          id: 'cable_lateral_d4',
+          name: 'Cable Lateral Raise',
+          sets: 3,
+          repRange: '15–20 / side',
+          rest: '60 sec',
+          note: 'Second lateral delt session of the week — needed given the gap. Same execution as Day 2.',
+          unit: 'lbs'
+        },
+        {
+          id: 'preacher_curl',
+          name: 'EZ Bar Preacher Curl',
+          sets: 2,
+          repRange: '10–12',
+          rest: '60 sec',
+          note: 'Bicep peak development. Full extension at the bottom, don\'t rush the eccentric.',
+          unit: 'lbs'
+        }
+      ]
+    }
+  ],
+
+  weeks: [
+    { label: 'Week 1', sets: 3, intensity: '70–75%', rir: '3–4 RIR', deload: false },
+    { label: 'Week 2', sets: 4, intensity: '72–78%', rir: '2–3 RIR', deload: false },
+    { label: 'Week 3', sets: 4, intensity: '78–82%', rir: '1–2 RIR', deload: false },
+    { label: 'Week 4', sets: 2, intensity: '60–65%', rir: '4–5 RIR (Deload)', deload: true }
+  ],
+
+  conditioning: [
+    {
+      id: 'sled',
+      label: 'Option A — Sled Push/Pull',
+      detail: '4 rounds × 20–30 yards push + 20–30 yards pull | Rest 45 sec'
+    },
+    {
+      id: 'kb',
+      label: 'Option B — KB/Carry Circuit',
+      detail: '4 rounds: KB Swing 15 reps → Farmer Carry 40 yards | Rest 60 sec'
+    },
+    {
+      id: 'complex',
+      label: 'Option C — Barbell Complex',
+      detail: '4 rounds: Deadlift → Hang Power Clean → Front Squat → Press (5 reps each) | Rest 90 sec'
+    }
+  ]
+};
+
+// ── State ────────────────────────────────────────────────────────────────────
+
+let currentWeek = 0;
+let currentDay  = 0;
+let sessionData = {}; // in-memory current session
+
+// ── Storage ──────────────────────────────────────────────────────────────────
+
+function storageKey(week, day) {
+  return `tracker_w${week + 1}_d${day + 1}`;
+}
+
+function loadSession(week, day) {
+  const raw = localStorage.getItem(storageKey(week, day));
+  return raw ? JSON.parse(raw) : null;
+}
+
+function saveToStorage(week, day, data) {
+  localStorage.setItem(storageKey(week, day), JSON.stringify(data));
+}
+
+function getAllHistory(exerciseId) {
+  const history = [];
+  for (let w = 0; w < 4; w++) {
+    for (let d = 0; d < 4; d++) {
+      const s = loadSession(w, d);
+      if (s && s.exercises && s.exercises[exerciseId]) {
+        history.push({
+          week: w,
+          day: d,
+          date: s.date,
+          sets: s.exercises[exerciseId]
+        });
+      }
+    }
+  }
+  return history;
+}
+
+function getBestSet(exerciseId) {
+  const history = getAllHistory(exerciseId);
+  let best = null;
+  for (const entry of history) {
+    for (const set of entry.sets) {
+      if (set.weight && set.reps) {
+        const vol = set.weight * set.reps;
+        if (!best || vol > best.vol) {
+          best = { weight: set.weight, reps: set.reps, vol, date: entry.date, week: entry.week + 1 };
+        }
+      }
+    }
+  }
+  return best;
+}
+
+function getLastSession(exerciseId) {
+  // find the most recent session (not current) that has this exercise
+  const history = getAllHistory(exerciseId);
+  // filter out current week/day
+  const past = history.filter(h => !(h.week === currentWeek && h.day === currentDay));
+  if (!past.length) return null;
+  // sort by date descending
+  past.sort((a, b) => new Date(b.date) - new Date(a.date));
+  return past[0];
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+
+function init() {
+  document.getElementById('sessionDate').textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric'
+  });
+  renderWeekTabs();
+  renderDayTabs();
+  loadCurrentSession();
+  renderContent();
+}
+
+function renderWeekTabs() {
+  const el = document.getElementById('weekTabs');
+  el.innerHTML = PROGRAM.weeks.map((w, i) => `
+    <button class="tab${w.deload ? ' deload' : ''}${i === currentWeek ? ' active' : ''}"
+      onclick="switchWeek(${i})">${w.label}${w.deload ? ' — Deload' : ''}</button>
+  `).join('');
+}
+
+function renderDayTabs() {
+  const el = document.getElementById('dayTabs');
+  el.innerHTML = PROGRAM.days.map((d, i) => `
+    <button class="day-tab${i === currentDay ? ' active' : ''}" onclick="switchDay(${i})">
+      ${d.shortLabel}<br><span style="font-size:10px;text-transform:none;font-weight:400;color:${i === currentDay ? 'var(--accent)' : 'var(--text-muted)'}">
+        ${d.title.split(' + ')[0]}
+      </span>
+    </button>
+  `).join('');
+}
+
+function loadCurrentSession() {
+  const saved = loadSession(currentWeek, currentDay);
+  if (saved) {
+    sessionData = saved.exercises || {};
+  } else {
+    sessionData = {};
+  }
+}
+
+function getSessionNotes() {
+  const saved = loadSession(currentWeek, currentDay);
+  return saved ? (saved.notes || '') : '';
+}
+
+function getConditioningChoice() {
+  const saved = loadSession(currentWeek, currentDay);
+  return saved ? (saved.conditioning || null) : null;
+}
+
+function renderContent() {
+  const day  = PROGRAM.days[currentDay];
+  const week = PROGRAM.weeks[currentWeek];
+  const el   = document.getElementById('content');
+
+  let html = `
+    <div class="day-header">
+      <h2>${day.title}</h2>
+      <p>${day.subtitle}</p>
+      <div class="rir-badge">Target: ${week.rir} · ${week.intensity} 1RM</div>
+    </div>
+  `;
+
+  for (const ex of day.exercises) {
+    const sets  = week.deload ? Math.max(2, Math.floor(ex.sets / 2)) : ex.sets;
+    const saved = sessionData[ex.id] || [];
+    const allDone = saved.length === sets && saved.every(s => s.done && s.weight && s.reps);
+    const last  = getLastSession(ex.id);
+    const best  = getBestSet(ex.id);
+
+    let prevHtml = '';
+    if (last) {
+      const setStr = last.sets
+        .filter(s => s.weight && s.reps)
+        .map((s, i) => {
+          const isBest = best && s.weight * s.reps >= best.vol;
+          return `<span class="history-set-chip${isBest ? ' best' : ''}">${s.weight}×${s.reps}</span>`;
+        }).join('');
+      if (setStr) {
+        prevHtml = `
+          <div class="prev-best">
+            <strong>Last (W${last.week + 1})</strong> · ${new Date(last.date).toLocaleDateString('en-US', {month:'short',day:'numeric'})}
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;">${setStr}</div>
+          </div>`;
+      }
+    }
+
+    // Build set rows
+    let setRows = '';
+    for (let s = 0; s < sets; s++) {
+      const sd = saved[s] || {};
+      const wVal = sd.weight || '';
+      const rVal = sd.reps || '';
+      const checked = sd.done ? ' checked' : '';
+      setRows += `
+        <div class="set-row" id="setrow_${ex.id}_${s}">
+          <div class="set-num">${s + 1}</div>
+          <input class="set-input${wVal ? ' filled' : ''}" type="number" inputmode="decimal"
+            placeholder="lbs" value="${wVal}"
+            onchange="updateSet('${ex.id}', ${s}, 'weight', this.value)"
+            oninput="updateSet('${ex.id}', ${s}, 'weight', this.value)">
+          <input class="set-input${rVal ? ' filled' : ''}" type="number" inputmode="decimal"
+            placeholder="reps" value="${rVal}"
+            onchange="updateSet('${ex.id}', ${s}, 'reps', this.value)"
+            oninput="updateSet('${ex.id}', ${s}, 'reps', this.value)">
+          <button class="set-check${checked ? ' checked' : ''}"
+            id="check_${ex.id}_${s}"
+            onclick="toggleCheck('${ex.id}', ${s})">
+            ${checked ? '✓' : ''}
+          </button>
+        </div>`;
+    }
+
+    html += `
+      <div class="exercise-card${allDone ? ' completed' : ''}" id="card_${ex.id}">
+        <div class="exercise-header" onclick="toggleNote('note_${ex.id}')">
+          <div>
+            <div class="exercise-name">${ex.name}</div>
+            <div class="exercise-meta">${sets} sets · ${ex.repRange} reps · Rest ${ex.rest}</div>
+          </div>
+          <div class="exercise-badge${allDone ? ' done' : ''}">${allDone ? 'Done' : sets + '×'}</div>
+        </div>
+        <div class="exercise-body">
+          <div class="set-header">
+            <span></span>
+            <span style="text-align:center">Weight</span>
+            <span style="text-align:center">Reps</span>
+            <span></span>
+          </div>
+          ${setRows}
+          <div id="note_${ex.id}" style="display:none">
+            <div class="coaching-note">${ex.note}</div>
+          </div>
+          ${prevHtml}
+          <div style="margin-top:8px">
+            <button onclick="showExerciseHistory('${ex.id}', '${ex.name.replace(/'/g, "\\'")}')"
+              style="background:none;border:none;color:var(--text-muted);font-size:12px;cursor:pointer;padding:4px 0;">
+              View full history →
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // Conditioning block for Day 3
+  if (day.conditioning) {
+    const chosen = getConditioningChoice();
+    html += `<div class="conditioning-card">
+      <h3>Conditioning Block (15–18 min)</h3>
+      ${PROGRAM.conditioning.map(c => `
+        <div class="conditioning-option${chosen === c.id ? ' selected' : ''}"
+          id="cond_${c.id}" onclick="selectConditioning('${c.id}')">
+          <strong>${c.label}</strong>
+          <span>${c.detail}</span>
+        </div>`).join('')}
+    </div>`;
+  }
+
+  // Session notes
+  const savedNotes = getSessionNotes();
+  html += `<div class="session-notes">
+    <label>Session Notes</label>
+    <textarea id="sessionNotesField" placeholder="How did it feel? Energy, sleep, anything notable...">${savedNotes}</textarea>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+// ── Interactions ──────────────────────────────────────────────────────────────
+
+function switchWeek(i) {
+  currentWeek = i;
+  loadCurrentSession();
+  renderWeekTabs();
+  renderContent();
+}
+
+function switchDay(i) {
+  currentDay = i;
+  loadCurrentSession();
+  renderDayTabs();
+  renderContent();
+}
+
+function updateSet(exId, setIndex, field, value) {
+  if (!sessionData[exId]) sessionData[exId] = [];
+  if (!sessionData[exId][setIndex]) sessionData[exId][setIndex] = {};
+  sessionData[exId][setIndex][field] = value ? parseFloat(value) : null;
+  // style input
+  const row = document.getElementById(`setrow_${exId}_${setIndex}`);
+  if (row) {
+    row.querySelectorAll('.set-input').forEach(inp => {
+      inp.classList.toggle('filled', !!inp.value);
+    });
+  }
+}
+
+function toggleCheck(exId, setIndex) {
+  if (!sessionData[exId]) sessionData[exId] = [];
+  if (!sessionData[exId][setIndex]) sessionData[exId][setIndex] = {};
+  const current = sessionData[exId][setIndex].done || false;
+  sessionData[exId][setIndex].done = !current;
+
+  const btn = document.getElementById(`check_${exId}_${setIndex}`);
+  if (btn) {
+    btn.classList.toggle('checked', !current);
+    btn.textContent = !current ? '✓' : '';
+  }
+
+  // check if all sets done → update card border
+  const day  = PROGRAM.days[currentDay];
+  const week = PROGRAM.weeks[currentWeek];
+  const ex   = day.exercises.find(e => e.id === exId);
+  if (ex) {
+    const sets = week.deload ? Math.max(2, Math.floor(ex.sets / 2)) : ex.sets;
+    const saved = sessionData[exId] || [];
+    const allDone = saved.length === sets && saved.every(s => s.done && s.weight && s.reps);
+    const card = document.getElementById(`card_${exId}`);
+    if (card) card.classList.toggle('completed', allDone);
+    const badge = card ? card.querySelector('.exercise-badge') : null;
+    if (badge) {
+      badge.classList.toggle('done', allDone);
+      badge.textContent = allDone ? 'Done' : sets + '×';
+    }
+  }
+}
+
+function toggleNote(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function selectConditioning(id) {
+  document.querySelectorAll('.conditioning-option').forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById(`cond_${id}`);
+  if (el) el.classList.add('selected');
+  // store in current session (will be saved on save)
+  if (!sessionData._conditioning) sessionData._conditioning = id;
+  sessionData._conditioning = id;
+}
+
+function saveSession() {
+  const notesEl = document.getElementById('sessionNotesField');
+  const notes = notesEl ? notesEl.value : '';
+
+  const data = {
+    date: new Date().toISOString(),
+    week: currentWeek,
+    day: currentDay,
+    exercises: sessionData,
+    notes,
+    conditioning: sessionData._conditioning || null
+  };
+
+  saveToStorage(currentWeek, currentDay, data);
+  showToast('Session saved!');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ── History modal ─────────────────────────────────────────────────────────────
+
+let _historyExId = null;
+
+function showExerciseHistory(exId, exName) {
+  _historyExId = exId;
+  document.getElementById('historyTitle').textContent = exName;
+  const history = getAllHistory(exId);
+  const best = getBestSet(exId);
+  const content = document.getElementById('historyContent');
+
+  if (!history.length) {
+    content.innerHTML = `<p style="color:var(--text-dim);font-size:14px;padding:8px 0;">No history yet — log your first session and save it.</p>`;
+  } else {
+    history.sort((a, b) => new Date(b.date) - new Date(a.date));
+    content.innerHTML = history.map(entry => {
+      const sets = entry.sets.filter(s => s.weight && s.reps);
+      if (!sets.length) return '';
+      const setChips = sets.map((s, i) => {
+        const isBest = best && s.weight * s.reps >= best.vol;
+        return `<span class="history-set-chip${isBest ? ' best' : ''}">${s.weight}lbs × ${s.reps}</span>`;
+      }).join('');
+      const vol = sets.reduce((sum, s) => sum + s.weight * s.reps, 0);
+      return `
+        <div class="history-entry">
+          <div class="history-entry-header">
+            <span class="history-date">Week ${entry.week + 1} · Day ${entry.day + 1}</span>
+            <span class="history-week">${new Date(entry.date).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'})}</span>
+          </div>
+          <div class="history-sets">${setChips}</div>
+          <div style="margin-top:6px;font-size:11px;color:var(--text-muted)">Total volume: ${vol.toLocaleString()} lbs</div>
+        </div>`;
+    }).join('');
+  }
+
+  document.getElementById('historyModal').classList.add('open');
+}
+
+function showHistory() {
+  // show a summary of all saved sessions
+  document.getElementById('historyTitle').textContent = 'All Sessions';
+  const content = document.getElementById('historyContent');
+  const entries = [];
+  for (let w = 0; w < 4; w++) {
+    for (let d = 0; d < 4; d++) {
+      const s = loadSession(w, d);
+      if (s) entries.push({ w, d, s });
+    }
+  }
+  if (!entries.length) {
+    content.innerHTML = `<p style="color:var(--text-dim);font-size:14px;padding:8px 0;">No sessions saved yet. Log a session and hit Save.</p>`;
+  } else {
+    entries.sort((a, b) => new Date(b.s.date) - new Date(a.s.date));
+    content.innerHTML = entries.map(({ w, d, s }) => {
+      const day  = PROGRAM.days[d];
+      const exCount = Object.keys(s.exercises || {}).filter(k => !k.startsWith('_')).length;
+      return `
+        <div class="history-entry" onclick="switchWeek(${w});switchDay(${d});closeHistoryDirect();" style="cursor:pointer;">
+          <div class="history-entry-header">
+            <span class="history-date">Week ${w + 1} · ${day.title}</span>
+            <span class="history-week">${new Date(s.date).toLocaleDateString('en-US', {month:'short',day:'numeric'})}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">${exCount} exercise${exCount !== 1 ? 's' : ''} logged${s.notes ? ' · Has notes' : ''}</div>
+        </div>`;
+    }).join('');
+  }
+  document.getElementById('historyModal').classList.add('open');
+}
+
+function closeHistory(e) {
+  if (e.target === document.getElementById('historyModal')) closeHistoryDirect();
+}
+
+function closeHistoryDirect() {
+  document.getElementById('historyModal').classList.remove('open');
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
