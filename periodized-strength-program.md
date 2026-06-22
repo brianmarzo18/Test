@@ -17,6 +17,19 @@
 
 ---
 
+## Physique Assessment (Photo Review)
+
+| Area | Observation | Program Response |
+|------|-------------|-----------------|
+| Body fat | ~10–13% — lean, no need to cut | Stay at maintenance, pure recomp |
+| Chest | Present but flat. Upper chest underdeveloped — no shelf yet | Incline press is a primary movement on Day 4, not an accessory |
+| Shoulders | Front delts doing most of the work. Lateral delts are the gap — no cap width yet | Lateral raises appear on **both** Day 2 and Day 4. Most important shoulder movement you do. |
+| Back width | Lats visible but narrow. V-taper is not yet established | Weighted pull-ups are Day 4's #1 exercise — non-negotiable and loaded progressively |
+| Back thickness | Mid-back development starting but not dense | Horizontal rowing on Day 1 kept heavy |
+| Arms | Solid shape, decent size | Maintaining current volume — not the priority |
+
+---
+
 ## Program Overview
 
 **Mesocycle Length:** 4 Weeks (3 working + 1 deload)
@@ -149,7 +162,7 @@ Rotate through these options weekly. Keep rest on the shorter side — this is n
 
 ## Day 4: Back + Chest (Vertical)
 
-*Build lat width and upper chest. The vertical pulling plane is what creates the V-taper — most people don't train it with nearly enough intent.*
+*This is the most important session of the week for your physique. Lat width and upper chest are your two biggest structural gaps — both get primary treatment here.*
 
 ### Warm-Up (5 min)
 - Dead Hang: 30 sec x 2
@@ -160,12 +173,12 @@ Rotate through these options weekly. Keep rest on the shorter side — this is n
 
 | # | Exercise | Sets x Reps | Rest | Coaching Notes |
 |---|----------|-------------|------|----------------|
-| 1 | Weighted Pull-Up or Lat Pulldown | 4 x 6–10 | 2 min | Initiate with lats, not arms. Full dead hang at the bottom, chin over bar at the top. |
-| 2 | Incline Barbell or Dumbbell Press | 4 x 8–10 | 90 sec | Upper chest emphasis. Elbows at ~45°, not flared wide. |
-| 3 | Cable Straight-Arm Pull-Over | 3 x 12–15 | 75 sec | Elbows slightly bent, focus on the lat stretch at the top of the movement. |
-| 4 | Low-to-High Cable Fly | 3 x 12–15 | 60 sec | Upper chest emphasis. Slight forward lean, squeeze at the top. |
-| 5 | EZ Bar Preacher Curl | 3 x 10–12 | 60 sec | Bicep peak development. Full extension at the bottom, don't rush the eccentric. |
-| 6 | Cable Rope Pushdown | 2 x 15–20 | 45 sec | Tricep finisher. Keep volume here low — triceps already got hit on Day 2. |
+| 1 | Weighted Pull-Up or Lat Pulldown | 4 x 6–10 | 2 min | #1 priority. Initiate with lats, not arms. Full dead hang at the bottom — don't shortchange the stretch. Add weight as soon as you consistently hit 10 reps. |
+| 2 | Incline Barbell or Dumbbell Press | 4 x 8–10 | 90 sec | Primary upper chest movement — treat it like a main lift. Elbows ~45°, full stretch at the bottom, controlled eccentric. |
+| 3 | Cable Straight-Arm Pull-Over | 3 x 12–15 | 75 sec | Lat isolation. Elbows slightly bent, big stretch at the top, squeeze the lat at the bottom. |
+| 4 | Low-to-High Cable Fly | 3 x 12–15 | 60 sec | Upper chest emphasis. Slight forward lean, squeeze hard at peak contraction. |
+| 5 | Cable Lateral Raise (single arm) | 3 x 15–20 / side | 60 sec | Second lateral delt session of the week — needed given the gap. Same execution as Day 2. |
+| 6 | EZ Bar Preacher Curl | 2 x 10–12 | 60 sec | Bicep peak. Reduced sets here to protect the session length after added lateral work. |
 
 ---
 
@@ -176,7 +189,7 @@ Rotate through these options weekly. Keep rest on the shorter side — this is n
 | Chest | 16–20 | 2x/week |
 | Back (vertical) | 14–16 | 2x/week |
 | Back (horizontal) | 14–16 | 2x/week |
-| Lateral Delt | 12–16 | 1–2x/week |
+| Lateral Delt | 18–23 | 2x/week |
 | Rear Delt | 12–16 | 2x/week |
 | Biceps | 10–14 | 2x/week |
 | Triceps | 10–14 | 2x/week |
